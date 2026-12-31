@@ -1,0 +1,44 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Sample coach dashboard{% endblock %}
+
+{% block content %}
+<p class="notice">Sample page. Everything here is made up, and nothing is saved.</p>
+
+<section class="dashboard">
+  <h1>Coach dashboard</h1>
+
+  <div class="columns">
+    <section>
+      <h2>Today's classes ({{ classes|length }})</h2>
+      <ul class="rows">
+        {% for class in classes %}
+        <li><strong>{{ class.time }}</strong>
+          <span>{{ class.name }}<small>{{ class.topic }}, {{ class.students }} students</small></span></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Homework to grade ({{ homework|length }})</h2>
+      <ul class="rows">
+        {% for item in homework %}
+        <li><span>{{ item.task }}<small>{{ item.student }}</small></span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <h2>Student progress</h2>
+  <ul class="progress">
+    {% for student in students %}
+    <li>
+      <span>{{ student.name }}<small>{{ student.group }}, attended {{ student.attended }} of 8 classes</small></span>
+      <span class="bar"><i style="width: {{ student.score_percent }}%"></i></span>
+      <strong>{{ student.score }} / 10</strong>
+    </li>
+    {% endfor %}
+  </ul>
+  <p>The bar shows the score on the latest homework.</p>
+</section>
+{% endblock %}

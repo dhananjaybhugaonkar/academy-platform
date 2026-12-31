@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     # Our own apps
     'accounts',
     'academies',
+    'pages',
 ]
 
 MIDDLEWARE = [

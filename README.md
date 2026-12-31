@@ -50,6 +50,7 @@ Open http://127.0.0.1:8000/admin/ and press Ctrl+C in the terminal to stop the s
 | `backend/config/` | Project settings and web addresses (URLs) |
 | `backend/accounts/` | People who sign in (by email) |
 | `backend/academies/` | Academies, and who has which role in them |
+| `backend/pages/` | Home page and a sample dashboard with made-up data |
 | `.env` | Your local secrets, never committed |
 | `requirements.txt` | Python packages the project needs |
 

@@ -1,0 +1,29 @@
+{% extends 'pages/base.html' %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Run your chess academy from one place</h1>
+    <p>Classes, homework and student progress for coaches, students and parents.
+      Chess comes first. Math and science come later.</p>
+    <a class="button" href="{% url 'pages:sample_dashboard' %}">See a sample coach dashboard</a>
+  </div>
+  <figure>
+    <div class="board" role="img" aria-label="Chess puzzle: white to move and checkmate in one">
+      {% for square in squares %}<span class="{% if square.dark %}dark{% endif %} {% if square.white %}white{% endif %}">{{ square.piece }}</span>{% endfor %}
+    </div>
+    <figcaption>White to move. Can you find checkmate in one?</figcaption>
+  </figure>
+</section>
+
+<section class="plan">
+  <h2>What each person will be able to do</h2>
+  <p>These parts are planned and will be built one at a time.</p>
+  <dl>
+    <div><dt>Coaches</dt><dd>Plan lessons, take attendance, set homework and give scores.</dd></div>
+    <div><dt>Students</dt><dd>Join class, review games, finish homework and see progress.</dd></div>
+    <div><dt>Parents</dt><dd>Follow their own child's progress, attendance and fees.</dd></div>
+    <div><dt>Academy owners</dt><dd>Manage teachers, courses, students and billing.</dd></div>
+  </dl>
+</section>
+{% endblock %}
