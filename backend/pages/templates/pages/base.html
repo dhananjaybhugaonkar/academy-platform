@@ -9,7 +9,7 @@
 <body>
   {# Every page shares this top bar. Each page fills in the "content" block. #}
   <header class="top">
-    <a class="brand" href="{% url 'pages:home' %}">{{ academy.name }}</a>
+    <a class="brand" href="{% url 'pages:home' %}"><img src="{% static academy.logo %}" alt="Chess Hacks logo">{{ academy.name }}</a>
     <nav>
       <a href="{% url 'pages:home' %}#about">About</a>
       <a href="{% url 'pages:home' %}#team">Team</a>

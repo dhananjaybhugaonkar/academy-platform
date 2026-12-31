@@ -1,10 +1,10 @@
-{# Draws one person from the "look" in sample_data.py. #}
+{# Shows a person's photo, or draws them from the "look" in sample_data.py. #}
+{% load static %}
+{% if person.photo %}
+<img class="portrait" src="{% static person.photo %}" alt="Photo of {{ person.name }}">
+{% else %}
 <svg class="portrait" viewBox="0 0 200 200" role="img" aria-label="Drawing of {{ person.name }}">
   <rect width="200" height="200" fill="{{ person.look.background }}"/>
-  {% if person.look.style == 'knight' %}
-  <path d="M56 168h92v-14c-8-6-12-14-12-26 10-46-6-84-46-90l-4-14-14 20c-16 14-26 32-32 52l14 14 24-10c6 0 10-2 14-6 0 22-28 28-28 60z" fill="{{ person.look.shirt }}"/>
-  <circle cx="80" cy="66" r="5" fill="{{ person.look.background }}"/>
-  {% else %}
   {% if person.look.style == 'long' %}<path d="M56 92C48 42 76 26 100 26s52 16 44 66l8 58c-26 14-78 14-104 0z" fill="{{ person.look.hair }}"/>{% endif %}
   {% if person.look.style == 'bun' %}<circle cx="100" cy="27" r="19" fill="{{ person.look.hair }}"/>{% endif %}
   <path d="M18 200c2-44 38-60 82-60s80 16 82 60z" fill="{{ person.look.shirt }}"/>
@@ -18,5 +18,5 @@
   <circle cx="86" cy="88" r="4" fill="#24101a"/><circle cx="114" cy="88" r="4" fill="#24101a"/>
   <path d="M86 105c8 9 20 9 28 0" fill="none" stroke="#24101a" stroke-width="3.5" stroke-linecap="round"/>
   {% if person.look.glasses %}<g fill="none" stroke="#24101a" stroke-width="3"><circle cx="85" cy="88" r="12"/><circle cx="115" cy="88" r="12"/><path d="M97 88h6M73 86l-9-3M127 86l9-3"/></g>{% endif %}
-  {% endif %}
 </svg>
+{% endif %}

@@ -14,19 +14,20 @@ ACADEMY = {
         'Placeholder: say how and why Chess Hacks Academy started.',
         'Placeholder: say who you teach and what happens in a class.',
     ],
-    # Put a new picture in static/pages/images and change this name to replace it.
-    'picture': 'pages/images/academy-room.svg',
+    # To change a picture, put the new file in static/pages/images and write its name here.
+    'logo': 'pages/images/logo.webp',
+    'photo': 'pages/images/owner-at-board.jpg',
     'email': 'hello@example.com',
     'phone': '555-0100',
 }
 
 # "look" describes the drawn portrait.
-# style can be: short, long, bun or curly, or knight for a chess piece.
+# style can be: short, long, bun or curly. A person with a "photo" needs no look.
 OWNER = {
     'name': 'Dhananjay Bhugaonkar',
     'role': 'Owner',
     'bio': 'Placeholder: write one or two lines about yourself.',
-    'look': {'style': 'knight', 'shirt': '#5a1230', 'background': '#f2b84b'},
+    'photo': 'pages/images/owner.jpg',
 }
 
 COACHES = [

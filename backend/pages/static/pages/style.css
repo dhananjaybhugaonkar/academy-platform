@@ -1,5 +1,6 @@
 /* The look of every page. Change a color here and it changes everywhere. */
-:root { --claret: #5a1230; --ink: #2a1420; --gold: #f2b84b; --cream: #fbf1e1; --light: #f6e3c5; --wood: #c4814f; }
+/* These colors come from the Chess Hacks logo and photo. */
+:root { --dark: #14161c; --ink: #1c1a18; --gold: #e3aa24; --rust: #8f2f0a; --cream: #f8f3e8; --light: #f0dcb8; --wood: #8a5a3a; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
@@ -9,41 +10,46 @@ h2 { font: 600 30px/1.2 Georgia, serif; }
 h3 { font-size: 20px; }
 p { margin: 0 0 14px; }
 ul, dl, dd { margin: 0; padding: 0; list-style: none; }
-small { display: block; font-size: 14px; color: #6b5160; }
-a { color: var(--claret); }
+small { display: block; font-size: 14px; color: #655c52; }
+a { color: var(--rust); }
 a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 img, svg { display: block; width: 100%; height: auto; }
-.top, .hero, .about, .team, .page, footer { padding-inline: max(20px, calc((100% - 1120px) / 2)); }
+.top, .hero, .about, .team, .puzzle, .page, footer { padding-inline: max(20px, calc((100% - 1120px) / 2)); }
 
 /* Top bar and footer */
-.top, footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; background: var(--claret); color: #fff; }
-.top a { display: inline-block; padding: 14px 0; color: #fff; text-decoration: none; }
+.top, footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; }
+.top a { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0; color: var(--ink); text-decoration: none; }
+.top img { width: 58px; }
 .top a:hover { text-decoration: underline; }
 .top nav { display: flex; gap: 24px; }
 .brand { font: 600 20px Georgia, serif; }
-footer { padding-block: 28px; font-size: 15px; }
+footer { padding-block: 28px; background: var(--dark); color: #fff; font-size: 15px; }
 
 /* Portraits */
 .portrait { border-radius: 50%; }
 
 /* Home page */
-.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding-block: 48px 64px; background: var(--claret); color: #fff; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; background: var(--dark); color: #fff; }
+.hero > div { padding-block: 48px; }
+/* The mask fades the photo edges so they melt into the dark background. */
+.hero img { height: 620px; object-fit: cover; object-position: top; mask-image: linear-gradient(to right, transparent, #000 22%, #000 88%, transparent); }
 .hero p { max-width: 26em; font-size: 20px; }
 .button { display: inline-block; margin-top: 12px; padding: 13px 24px; border-radius: 6px; background: var(--gold); color: var(--ink); font-weight: 700; text-decoration: none; }
-.button:hover { background: #ffd078; }
+.button:hover { background: #f2c04a; }
 figure { width: 100%; max-width: 460px; margin: 0; justify-self: end; }
-figcaption { margin-top: 12px; }
 .board { display: grid; grid-template-columns: repeat(8, 1fr); container-type: inline-size; border-radius: 6px; overflow: hidden; }
-.board span { aspect-ratio: 1; display: grid; place-items: center; background: var(--light); color: #24101a; font: 9.5cqw/1 "Segoe UI Symbol", sans-serif; }
+.board span { aspect-ratio: 1; display: grid; place-items: center; background: var(--light); color: #1c1a18; font: 9.5cqw/1 "Segoe UI Symbol", sans-serif; }
 .board .dark { background: var(--wood); }
-.board .white { color: #fff; -webkit-text-stroke: 1px #24101a; }
+.board .white { color: #fff; -webkit-text-stroke: 1px #1c1a18; }
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding-block: 80px; }
-.about img { border-radius: 10px; }
+.about img { max-width: 360px; justify-self: center; }
 .about p { font-size: 19px; }
 .team { padding-block: 72px 80px; background: var(--cream); }
 .team ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 32px; }
 .team .portrait { width: 180px; margin-bottom: 20px; }
-.team strong { display: block; margin-bottom: 6px; color: #8c4a1f; }
+.team strong { display: block; margin-bottom: 6px; color: var(--rust); }
+
+.puzzle { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding-block: 72px; }
 
 /* Dashboard and student profile */
 .page { padding-block: 40px 72px; }
@@ -54,25 +60,29 @@ figcaption { margin-top: 12px; }
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 56px; }
 .classes li { padding: 24px; border-radius: 10px; background: var(--cream); }
 .classes h2 { margin: 4px 0; font-size: 24px; }
-.classes strong { color: #8c4a1f; }
+.classes strong { color: var(--rust); }
 .faces { display: flex; gap: 8px; }
 .faces .portrait { width: 44px; }
-.students a { display: grid; grid-template-columns: 60px 2fr 1fr 1fr 1fr; gap: 20px; align-items: center; padding: 14px 12px; border-top: 1px solid #eadde2; color: inherit; text-decoration: none; }
+.students a { display: grid; grid-template-columns: 60px 2fr 1fr 1fr 1fr; gap: 20px; align-items: center; padding: 14px 12px; border-top: 1px solid #e6ddcd; color: inherit; text-decoration: none; }
 .students a:hover { background: var(--cream); }
 .profile { display: grid; grid-template-columns: 2fr 3fr; gap: 56px; align-items: start; }
 .rating { padding: 28px; border-radius: 10px; background: var(--cream); }
 .figures { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 20px 0 28px; }
 .figures dt { font-size: 15px; }
-.figures dd { font: 600 34px/1.2 Georgia, serif; color: var(--claret); }
+.figures dd { font: 600 34px/1.2 Georgia, serif; color: var(--rust); }
 .rating svg { margin: 8px 0 16px; }
-.rating polyline { fill: none; stroke: var(--claret); stroke-width: 5; stroke-linejoin: round; }
-.rating circle { fill: var(--gold); stroke: var(--claret); stroke-width: 4; }
+.rating polyline { fill: none; stroke: var(--rust); stroke-width: 5; stroke-linejoin: round; }
+.rating circle { fill: var(--gold); stroke: var(--rust); stroke-width: 4; }
 
 /* Phones and small windows */
 @media (max-width: 760px) {
-  .hero, .about, .profile { grid-template-columns: 1fr; gap: 36px; }
+  .hero, .about, .puzzle, .profile { grid-template-columns: 1fr; gap: 36px; }
   .team ul, .classes { grid-template-columns: 1fr; }
-  .about, .team { padding-block: 48px; }
+  .about, .team, .puzzle { padding-block: 48px; }
+  .hero { gap: 0; }
+  .hero > div { padding-bottom: 28px; }
+  .hero img { height: 440px; mask-image: linear-gradient(transparent, #000 12%); }
+  .about img { max-width: 260px; justify-self: start; }
   figure { justify-self: start; }
   .person { gap: 18px; }
   .person .portrait { flex-basis: 84px; width: 84px; }

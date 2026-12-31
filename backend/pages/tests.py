@@ -1,3 +1,4 @@
+from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
 
@@ -44,6 +45,14 @@ class SampleDataTests(TestCase):
                 self.assertLessEqual(student['attended'], 8)
                 self.assertLessEqual(student['homework'], 10)
                 self.assertEqual(student['chess_com']['history'][-1], student['chess_com']['rapid'])
+
+    def test_every_picture_file_exists(self):
+        people = [OWNER, *COACHES, *STUDENTS]
+        pictures = [ACADEMY['logo'], ACADEMY['photo']]
+        pictures += [person['photo'] for person in people if 'photo' in person]
+        for picture in pictures:
+            with self.subTest(picture=picture):
+                self.assertIsNotNone(finders.find(picture))
 
     def test_chess_com_names_cannot_be_real_accounts(self):
         for student in STUDENTS:

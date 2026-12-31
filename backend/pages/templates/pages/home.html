@@ -8,16 +8,11 @@
     <p>{{ academy.tagline }}</p>
     <a class="button" href="{% url 'pages:sample_dashboard' %}">Open the coach dashboard</a>
   </div>
-  <figure>
-    <div class="board" role="img" aria-label="Chess puzzle: white to move and checkmate in one">
-      {% for square in squares %}<span class="{% if square.dark %}dark{% endif %} {% if square.white %}white{% endif %}">{{ square.piece }}</span>{% endfor %}
-    </div>
-    <figcaption>White to move. Can you find checkmate in one?</figcaption>
-  </figure>
+  <img src="{% static academy.photo %}" alt="{{ owner.name }} at a chessboard">
 </section>
 
 <section class="about" id="about">
-  <img src="{% static academy.picture %}" alt="Drawing of chess pieces on a table by a sunny window">
+  <img src="{% static academy.logo %}" alt="Chess Hacks logo">
   <div>
     <h2>About the academy</h2>
     {% for paragraph in academy.about %}<p>{{ paragraph }}</p>{% endfor %}
@@ -34,5 +29,17 @@
       <h3>{{ coach.name }}</h3><strong>{{ coach.role }}</strong><p>{{ coach.bio }}</p></li>
     {% endfor %}
   </ul>
+</section>
+
+<section class="puzzle">
+  <div>
+    <h2>Try a puzzle</h2>
+    <p>White to move. Can you find checkmate in one?</p>
+  </div>
+  <figure>
+    <div class="board" role="img" aria-label="Chess puzzle: white to move and checkmate in one">
+      {% for square in squares %}<span class="{% if square.dark %}dark{% endif %} {% if square.white %}white{% endif %}">{{ square.piece }}</span>{% endfor %}
+    </div>
+  </figure>
 </section>
 {% endblock %}
