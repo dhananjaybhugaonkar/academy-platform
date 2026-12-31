@@ -1,0 +1,17 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ academy.name }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:list' %}">Back to my academies</a></p>
+  <h1>{{ academy.name }}</h1>
+  <h2>People you can see</h2>
+  <ul class="plain">
+    {% for member in members %}
+    <li><span>{{ member.user.get_full_name|default:member.user.email }}</span>
+      <span>{{ member.get_role_display }}</span><span>{{ member.get_status_display }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

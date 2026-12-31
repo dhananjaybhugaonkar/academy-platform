@@ -66,3 +66,26 @@ class UserAdminTests(TestCase):
     def test_user_list_opens_and_searches(self):
         response = self.client.get(reverse('admin:accounts_user_changelist'), {'q': 'boss'})
         self.assertContains(response, 'boss@example.com')
+
+
+class SignInTests(TestCase):
+    def setUp(self):
+        User.objects.create_user('coach@example.com', 'a-long-test-pass')
+        self.url = reverse('accounts:sign_in')
+
+    def sign_in(self, password='a-long-test-pass', **extra):
+        return self.client.post(
+            self.url, {'username': 'Coach@example.com', 'password': password, **extra}
+        )
+
+    def test_sign_in_then_sign_out(self):
+        self.assertRedirects(self.sign_in(), reverse('academies:list'))
+        self.assertRedirects(self.client.post(reverse('accounts:sign_out')), '/')
+        self.assertEqual(self.client.get(reverse('academies:list')).status_code, 302)
+
+    def test_wrong_password_shows_a_message(self):
+        self.assertContains(self.sign_in('wrong'), 'Please enter a correct email address')
+
+    def test_sign_in_never_sends_people_to_another_website(self):
+        response = self.sign_in(next='https://evil.example/')
+        self.assertRedirects(response, reverse('academies:list'))

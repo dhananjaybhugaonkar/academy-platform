@@ -25,6 +25,18 @@ img, svg { display: block; width: 100%; height: auto; }
 .brand { font: 600 20px Georgia, serif; }
 footer { padding-block: 28px; background: var(--dark); color: #fff; font-size: 15px; }
 
+/* Sign-in form and lists */
+.top nav { flex-wrap: wrap; align-items: center; }
+.top button { padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.top button:hover { text-decoration: underline; }
+.narrow { max-width: 420px; }
+.narrow label { display: block; margin: 16px 0 6px; font-weight: 600; }
+.narrow input { width: 100%; padding: 12px; border: 1px solid #a89d8c; border-radius: 6px; font: inherit; }
+.narrow button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.errorlist { color: #a11212; font-weight: 600; }
+.plain li { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-top: 1px solid #e6ddcd; }
+.plain li > :first-child { flex: 1 1 14em; overflow-wrap: anywhere; }
+
 /* Portraits */
 .portrait { border-radius: 50%; }
 

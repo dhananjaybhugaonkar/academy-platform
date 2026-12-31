@@ -76,6 +76,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'pages.context_processors.site',
             ],
         },
     },
@@ -97,6 +98,11 @@ DATABASES = {
 
 # Use our own user model (sign in by email) instead of Django's default.
 AUTH_USER_MODEL = 'accounts.User'
+
+# Where people sign in, and where they go afterwards.
+LOGIN_URL = 'accounts:sign_in'
+LOGIN_REDIRECT_URL = 'academies:list'
+LOGOUT_REDIRECT_URL = 'pages:home'
 
 
 # Password validation

@@ -14,6 +14,19 @@ def validate_time_zone(value):
         )
 
 
+class AcademyQuerySet(models.QuerySet):
+    def for_user(self, user):
+        """Only the academies where this person is an active member.
+
+        Every page that shows an academy must start from this method.
+        """
+        if not user.is_authenticated:
+            return self.none()
+        return self.filter(
+            memberships__user=user, memberships__status=Membership.Status.ACTIVE
+        ).distinct()
+
+
 class Academy(models.Model):
     """One customer of the platform. Its private records will all point back here."""
 
@@ -41,12 +54,30 @@ class Academy(models.Model):
         settings.AUTH_USER_MODEL, through='Membership', related_name='academies'
     )
 
+    objects = AcademyQuerySet.as_manager()
+
     class Meta:
         ordering = ['name']
         verbose_name_plural = 'academies'
 
     def __str__(self):
         return self.name
+
+
+class MembershipQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Owners and academy admins see everyone in their own academy.
+
+        Everybody else sees only their own memberships, so students and parents
+        cannot browse a list of other families.
+        """
+        if not user.is_authenticated:
+            return self.none()
+        own = self.model.objects.filter(user=user, status=self.model.Status.ACTIVE)
+        managed = own.filter(role__in=self.model.MANAGER_ROLES).values('academy')
+        return self.filter(
+            models.Q(academy__in=managed) | models.Q(pk__in=own.values('pk'))
+        )
 
 
 class Membership(models.Model):
@@ -67,6 +98,9 @@ class Membership(models.Model):
         ACTIVE = 'active', 'Active'
         SUSPENDED = 'suspended', 'Suspended'
 
+    # Roles that may see everyone in their academy.
+    MANAGER_ROLES = (Role.OWNER, Role.ADMIN)
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='memberships'
     )
@@ -77,6 +111,8 @@ class Membership(models.Model):
     # New memberships give no access until someone makes them active.
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.INVITED)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = MembershipQuerySet.as_manager()
 
     class Meta:
         ordering = ['academy__name', 'user__email', 'role']

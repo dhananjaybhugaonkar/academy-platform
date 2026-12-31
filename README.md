@@ -3,7 +3,7 @@
 A web platform for small academies, tutors and coaching centers. It launches with
 chess and is designed to grow to math, science and other subjects.
 
-Status: ticket 2 of 10 (users, academies and memberships).
+Status: ticket 3 of 10 (sign-in and private academy pages).
 
 ## Set up on Windows
 
