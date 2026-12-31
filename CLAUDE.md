@@ -13,6 +13,8 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - Do not modify unrelated code, invent API capabilities or store credentials in code.
 - Use fictional students only. Never commit `.env`, databases or student data.
 - Every academy-owned record must be authorized on the server through academy membership.
+- Django admin shows every academy, so only platform staff may have `is_staff`.
+- The GitHub repository is public: never commit secrets or personal data.
 
 ## Commands (from the repository root)
 - Run: `.venv\Scripts\python.exe backend\manage.py runserver`
@@ -21,7 +23,7 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 
 ## Tickets
 1. Django project, requirements, .gitignore, README, environment example (done)
-2. Academy and Membership models, admin views. Add a custom user model first.
+2. Custom user model (email sign-in), Academy and Membership models, admin views (done)
 3. Tests proving cross-academy access is denied
 4. Teacher, Student and Guardian relationships
 5. Subject, Course, Batch and Enrollment models

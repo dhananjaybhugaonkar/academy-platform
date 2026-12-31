@@ -48,6 +48,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Our own apps
+    'accounts',
+    'academies',
 ]
 
 MIDDLEWARE = [
@@ -89,6 +92,10 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+# Use our own user model (sign in by email) instead of Django's default.
+AUTH_USER_MODEL = 'accounts.User'
 
 
 # Password validation

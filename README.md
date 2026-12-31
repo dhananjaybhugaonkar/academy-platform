@@ -3,7 +3,7 @@
 A web platform for small academies, tutors and coaching centers. It launches with
 chess and is designed to grow to math, science and other subjects.
 
-Status: ticket 1 of 10 (project setup).
+Status: ticket 2 of 10 (users, academies and memberships).
 
 ## Set up on Windows
 
@@ -22,13 +22,25 @@ Paste the printed value after `SECRET_KEY=` in `.env`, then create the database:
 .\.venv\Scripts\python.exe backend\manage.py migrate
 ```
 
+Create your own admin account. You choose the email and password:
+
+```powershell
+.\.venv\Scripts\python.exe backend\manage.py createsuperuser
+```
+
 ## Run the site
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ and press Ctrl+C in the terminal to stop the site.
+Open http://127.0.0.1:8000/admin/ and press Ctrl+C in the terminal to stop the site.
+
+## Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe backend\manage.py test backend
+```
 
 ## Folders
 
@@ -36,6 +48,8 @@ Open http://127.0.0.1:8000/ and press Ctrl+C in the terminal to stop the site.
 | --- | --- |
 | `backend/manage.py` | Runs Django commands |
 | `backend/config/` | Project settings and web addresses (URLs) |
+| `backend/accounts/` | People who sign in (by email) |
+| `backend/academies/` | Academies, and who has which role in them |
 | `.env` | Your local secrets, never committed |
 | `requirements.txt` | Python packages the project needs |
 
