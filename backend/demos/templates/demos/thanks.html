@@ -2,6 +2,9 @@
 
 {% block title %}Thank you{% endblock %}
 
+{# New parents have no account, so these pages do not offer sign-in. #}
+{% block sign_in_link %}{% endblock %}
+
 {% block content %}
 <section class="page">
   <h1>Thank you</h1>

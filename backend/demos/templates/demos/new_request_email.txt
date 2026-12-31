@@ -1,0 +1,15 @@
+{% autoescape off %}Hello,
+
+A parent asked {{ demo.academy.name }} for a free demo class.
+
+Parent's name: {{ demo.parent_name }}
+Phone number: {{ demo.phone }}
+Child's chess level: {{ demo.get_level_display }}
+Times that suit them: {{ demo.preferred_times }}
+
+Please call them to agree on a time.
+
+For academy admins only (the parent does not get this email or this link).
+After the call, save the coach and the time here:
+{{ link }}
+{% endautoescape %}

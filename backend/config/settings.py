@@ -106,6 +106,20 @@ LOGIN_REDIRECT_URL = 'academies:list'
 LOGOUT_REDIRECT_URL = 'pages:home'
 
 
+# Email. The address and password come from .env, never from this file.
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10  # Seconds, so a slow email service cannot freeze the site.
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'academy-platform@localhost'
+if DEBUG and not EMAIL_HOST_USER:
+    # Practice mode: save each email as a file on this PC instead of sending it.
+    EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+    EMAIL_FILE_PATH = BASE_DIR / 'practice_emails'
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 

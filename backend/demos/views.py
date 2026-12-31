@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from academies.models import Academy
 
+from .emails import email_managers
 from .forms import BookingForm, ManageForm
 from .models import DemoRequest
 
@@ -20,7 +21,7 @@ def book(request, slug):
             return redirect('demos:thanks', slug=slug)  # Save nothing, and do not say why.
         if form.is_valid():
             form.instance.academy = academy
-            form.save()
+            email_managers(request, form.save())
             return redirect('demos:thanks', slug=slug)
     return render(request, 'demos/book.html', {'academy': academy, 'form': form})
 

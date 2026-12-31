@@ -28,7 +28,7 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 ## Current state (2026-12-31)
 - Next step: the owner tries the free demo booking, then item B in the ticket list.
 - `main` holds only ticket 1. Later work is on branches stacked on each other, and the newest,
-  `sample-parent-dashboard`, contains all of it. The owner has not approved merging to `main`
+  `email-new-demo-requests`, contains all of it. The owner has not approved merging to `main`
   yet, so ask first. Start new work on a new branch from the newest one.
 
 ## Way of working
@@ -67,9 +67,17 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - C. Website editor: fees
 - D. Website editor: reviews and student success stories. Publish only with permission,
   and with a parent's permission for any child's name or photo.
-- E. Email the owner about new demo requests, and show coaches their assigned demos
+- E. Email the owner and admins about new demo requests (done; real sending needs a mailbox in `.env`),
+  and show coaches their assigned demos (not started)
 - F. Parent dashboard: homework, FIDE, Chess.com and Lichess ratings, classes and hours,
   playing time. The sample page is done. Real numbers need tickets 4 to 7 and the rating
   connections. Always show the source and update time, and never guess missing time.
+- G. Family accounts after payment (decided by the owner on 2026-12-31, not started):
+  - Booking a free demo never needs an account. The admin gets the email, phones the parent
+    and arranges the free demo.
+  - After the parent pays, the admin approves them and the site emails the parent a link to
+    create their account. Parents cannot sign up without this approval.
+  - The students are kids without email, so parent and child share one account that uses the
+    parent's email: live classes, homework, practice and progress. Plan this before ticket 4.
 - Before real visitors use the site: limit repeated form posts, and decide how long to
   keep parents' contact details.

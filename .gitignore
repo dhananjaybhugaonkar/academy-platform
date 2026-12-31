@@ -12,6 +12,7 @@ __pycache__/
 *.sqlite3
 *.sqlite3-journal
 backend/media/
+backend/practice_emails/
 backend/staticfiles/
 
 # Logs, test output, editor and system files

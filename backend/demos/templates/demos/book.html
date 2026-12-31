@@ -2,10 +2,13 @@
 
 {% block title %}Book a free demo class{% endblock %}
 
+{# New parents have no account, so these pages do not offer sign-in. #}
+{% block sign_in_link %}{% endblock %}
+
 {% block content %}
 <section class="page">
   <h1>Book a free demo class</h1>
-  <p>Tell us how to reach you. {{ academy.name }} will contact you to agree on a time.</p>
+  <p>Tell us how to reach you. {{ academy.name }} will contact you to agree on a time. You do not need an account.</p>
   <form class="form" method="post">
     {% csrf_token %}
     {% include 'demos/fields.html' %}

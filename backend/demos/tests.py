@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 
@@ -49,6 +52,12 @@ class BookingTests(DemoTestCase):
         demo = self.rooks.demo_requests.get()
         self.assertEqual((demo.parent_name, demo.status), ('Pat Example', 'new'))
 
+    def test_parent_is_not_offered_sign_in(self):
+        for url in (self.url, f'{self.url}thanks/'):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), '/accounts/sign-in/')
+        self.assertContains(self.client.get('/'), '/accounts/sign-in/')  # Admins still need it.
+
     def test_every_box_is_needed(self):
         response = self.client.post(self.url, {})
         self.assertEqual(set(response.context['form'].errors), set(PARENT))
@@ -78,6 +87,55 @@ class BookingTests(DemoTestCase):
         self.assertNotContains(self.client.get('/'), 'Book a free demo class')
         Academy.objects.create(name='Chess Hacks Academy', slug='chess-hacks')
         self.assertContains(self.client.get('/'), '/free-demo/chess-hacks/')
+
+
+class ManagerEmailTests(DemoTestCase):
+    url = '/free-demo/knights/'
+
+    def test_owner_gets_what_they_need_to_call_the_parent(self):
+        self.client.post(self.url, {**PARENT, 'preferred_times': "After Pat's school"})
+        demo = self.knights.demo_requests.latest('pk')
+        email = mail.outbox[0]
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(email.to, ['owner@knights.example'])
+        self.assertEqual(email.subject, 'New free demo request for Knight School')
+        self.assertIn(f'http://testserver/academies/{self.knights.pk}/demos/{demo.pk}/', email.body)
+        for detail in ('Pat Example', PARENT['phone'], "After Pat's school"):
+            self.assertIn(detail, email.body)
+        # The subject can show on a locked phone, so it holds no private details.
+        self.assertNotIn('Pat Example', email.subject)
+        self.assertNotIn(PARENT['email'], email.body)
+
+    def test_only_active_owners_and_admins_are_emailed_once(self):
+        self.add('admin@knights.example', self.knights, Role.ADMIN)
+        self.add('owner@knights.example', self.knights, Role.ADMIN)  # Has both roles.
+        self.add('invited@knights.example', self.knights, Role.OWNER, Status.INVITED)
+        self.add('suspended@knights.example', self.knights, Role.OWNER, Status.SUSPENDED)
+        closed = self.add('closed@knights.example', self.knights, Role.OWNER).user
+        closed.is_active = False
+        closed.save()
+        self.client.post(self.url, PARENT)
+        self.assertEqual(
+            mail.outbox[0].to, ['admin@knights.example', 'owner@knights.example']
+        )
+
+    def test_spam_and_mistakes_send_nothing(self):
+        self.client.post(self.url, {**PARENT, 'website': 'https://spam.example'})
+        self.client.post(self.url, {**PARENT, 'phone': 'call me'})
+        self.assertEqual(mail.outbox, [])
+
+    def test_request_is_kept_when_email_fails(self):
+        with patch('demos.emails.send_mail', side_effect=OSError), self.assertLogs('demos.emails', 'ERROR'):
+            response = self.client.post(self.url, PARENT)
+        self.assertRedirects(response, f'{self.url}thanks/')
+        self.assertEqual(self.knights.demo_requests.count(), 2)
+
+    def test_request_is_kept_when_academy_has_no_owner(self):
+        Academy.objects.create(name='Empty', slug='empty')
+        with self.assertLogs('demos.emails', 'WARNING'):
+            response = self.client.post('/free-demo/empty/', PARENT)
+        self.assertRedirects(response, '/free-demo/empty/thanks/')
+        self.assertEqual(mail.outbox, [])
 
 
 class PrivacyTests(DemoTestCase):

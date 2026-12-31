@@ -36,6 +36,13 @@ Create your own account and your academy. You choose the email and password:
 
 Open http://127.0.0.1:8000/admin/ and press Ctrl+C in the terminal to stop the site.
 
+## Emails
+
+An academy's owners and admins get an email when a parent asks for a free demo. With `DEBUG=True` and
+no `EMAIL_HOST_USER` in `.env`, nothing is sent: each email is saved as a file in
+`backend/practice_emails/`. To send real emails, fill in `EMAIL_HOST_USER` and
+`EMAIL_HOST_PASSWORD` in `.env` and restart the site.
+
 ## Run the tests
 
 ```powershell

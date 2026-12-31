@@ -19,7 +19,7 @@
       <a href="{% url 'academies:list' %}">My academies</a>
       <form method="post" action="{% url 'accounts:sign_out' %}">{% csrf_token %}<button>Sign out</button></form>
       {% else %}
-      <a href="{% url 'accounts:sign_in' %}">Sign in</a>
+      {% block sign_in_link %}<a href="{% url 'accounts:sign_in' %}">Sign in</a>{% endblock %}
       {% endif %}
     </nav>
   </header>
