@@ -1,0 +1,41 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ student.name }} (sample){% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'pages:sample_dashboard' %}">Back to dashboard</a></p>
+  <div class="person">
+    {% include 'pages/portrait.html' with person=student %}
+    <div><h1>{{ student.name }}</h1><p>{{ student.group }}</p></div>
+  </div>
+
+  <div class="profile">
+    <section>
+      <h2>In class</h2>
+      <dl class="figures">
+        <div><dt>Homework</dt><dd>{{ student.homework }} / 10</dd></div>
+        <div><dt>Classes attended</dt><dd>{{ student.attended }} / 8</dd></div>
+      </dl>
+      <h3>Coach's note</h3>
+      <p>{{ student.note }}</p>
+    </section>
+
+    <section class="rating">
+      <h2>Chess.com profile</h2>
+      <p>{{ student.chess_com.username }} (made-up account)</p>
+      <dl class="figures">
+        <div><dt>Rapid</dt><dd>{{ student.chess_com.rapid }}</dd></div>
+        <div><dt>Blitz</dt><dd>{{ student.chess_com.blitz }}</dd></div>
+        <div><dt>Puzzles</dt><dd>{{ student.chess_com.puzzles }}</dd></div>
+      </dl>
+      <h3>Rapid rating: up {{ gain }} points in 6 months</h3>
+      <svg viewBox="0 0 600 160" role="img" aria-label="Line showing the rapid rating over 6 months">
+        <polyline points="{% for point in points %}{{ point.x }},{{ point.y }} {% endfor %}"/>
+        {% for point in points %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="7"/>{% endfor %}
+      </svg>
+      <p>Last three games: {{ student.chess_com.results|join:', ' }}</p>
+    </section>
+  </div>
+</section>
+{% endblock %}

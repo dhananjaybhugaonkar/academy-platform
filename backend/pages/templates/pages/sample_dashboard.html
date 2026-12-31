@@ -1,44 +1,34 @@
 {% extends 'pages/base.html' %}
 
-{% block title %}Sample coach dashboard{% endblock %}
+{% block title %}Coach dashboard (sample){% endblock %}
 
 {% block content %}
-<p class="notice">Sample page. Everything here is made up, and nothing is saved.</p>
-
-<section class="dashboard">
-  <h1>Coach dashboard</h1>
-
-  <div class="columns">
-    <section>
-      <h2>Today's classes ({{ classes|length }})</h2>
-      <ul class="rows">
-        {% for class in classes %}
-        <li><strong>{{ class.time }}</strong>
-          <span>{{ class.name }}<small>{{ class.topic }}, {{ class.students }} students</small></span></li>
-        {% endfor %}
-      </ul>
-    </section>
-
-    <section>
-      <h2>Homework to grade ({{ homework|length }})</h2>
-      <ul class="rows">
-        {% for item in homework %}
-        <li><span>{{ item.task }}<small>{{ item.student }}</small></span></li>
-        {% endfor %}
-      </ul>
-    </section>
+<section class="page">
+  <div class="person">
+    {% include 'pages/portrait.html' with person=coach %}
+    <div><h1>Hello, {{ coach.name }}</h1><p>{{ classes|length }} classes today</p></div>
   </div>
 
-  <h2>Student progress</h2>
-  <ul class="progress">
-    {% for student in students %}
-    <li>
-      <span>{{ student.name }}<small>{{ student.group }}, attended {{ student.attended }} of 8 classes</small></span>
-      <span class="bar"><i style="width: {{ student.score_percent }}%"></i></span>
-      <strong>{{ student.score }} / 10</strong>
-    </li>
+  <ul class="classes">
+    {% for class in classes %}
+    <li><strong>{{ class.time }}</strong><h2>{{ class.group }}</h2>
+      <p>{{ class.topic }}</p>
+      <div class="faces">{% for student in class.students %}{% include 'pages/portrait.html' with person=student %}{% endfor %}</div></li>
     {% endfor %}
   </ul>
-  <p>The bar shows the score on the latest homework.</p>
+
+  <h2>Students</h2>
+  <p>Click a student to see their profile.</p>
+  <ul class="students">
+    {% for student in students %}
+    <li><a href="{% url 'pages:sample_student' student.slug %}">
+      {% include 'pages/portrait.html' with person=student %}
+      <span><b>{{ student.name }}</b><small>{{ student.group }}</small></span>
+      <span><b>{{ student.homework }} / 10</b><small>Homework</small></span>
+      <span><b>{{ student.attended }} / 8</b><small>Classes</small></span>
+      <span><b>{{ student.chess_com.rapid }}</b><small>Rapid rating</small></span>
+    </a></li>
+    {% endfor %}
+  </ul>
 </section>
 {% endblock %}

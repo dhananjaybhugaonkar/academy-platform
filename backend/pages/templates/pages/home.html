@@ -1,12 +1,12 @@
 {% extends 'pages/base.html' %}
+{% load static %}
 
 {% block content %}
 <section class="hero">
   <div>
-    <h1>Run your chess academy from one place</h1>
-    <p>Classes, homework and student progress for coaches, students and parents.
-      Chess comes first. Math and science come later.</p>
-    <a class="button" href="{% url 'pages:sample_dashboard' %}">See a sample coach dashboard</a>
+    <h1>{{ academy.name }}</h1>
+    <p>{{ academy.tagline }}</p>
+    <a class="button" href="{% url 'pages:sample_dashboard' %}">Open the coach dashboard</a>
   </div>
   <figure>
     <div class="board" role="img" aria-label="Chess puzzle: white to move and checkmate in one">
@@ -16,14 +16,23 @@
   </figure>
 </section>
 
-<section class="plan">
-  <h2>What each person will be able to do</h2>
-  <p>These parts are planned and will be built one at a time.</p>
-  <dl>
-    <div><dt>Coaches</dt><dd>Plan lessons, take attendance, set homework and give scores.</dd></div>
-    <div><dt>Students</dt><dd>Join class, review games, finish homework and see progress.</dd></div>
-    <div><dt>Parents</dt><dd>Follow their own child's progress, attendance and fees.</dd></div>
-    <div><dt>Academy owners</dt><dd>Manage teachers, courses, students and billing.</dd></div>
-  </dl>
+<section class="about" id="about">
+  <img src="{% static academy.picture %}" alt="Drawing of chess pieces on a table by a sunny window">
+  <div>
+    <h2>About the academy</h2>
+    {% for paragraph in academy.about %}<p>{{ paragraph }}</p>{% endfor %}
+  </div>
+</section>
+
+<section class="team" id="team">
+  <h2>Meet the team</h2>
+  <ul>
+    <li>{% include 'pages/portrait.html' with person=owner %}
+      <h3>{{ owner.name }}</h3><strong>{{ owner.role }}</strong><p>{{ owner.bio }}</p></li>
+    {% for coach in coaches %}
+    <li>{% include 'pages/portrait.html' with person=coach %}
+      <h3>{{ coach.name }}</h3><strong>{{ coach.role }}</strong><p>{{ coach.bio }}</p></li>
+    {% endfor %}
+  </ul>
 </section>
 {% endblock %}

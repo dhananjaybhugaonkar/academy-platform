@@ -3,19 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Academy Platform{% endblock %}</title>
+  <title>{% block title %}{{ academy.name }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'pages/style.css' %}">
 </head>
 <body>
   {# Every page shares this top bar. Each page fills in the "content" block. #}
   <header class="top">
-    <a class="brand" href="{% url 'pages:home' %}">Academy Platform</a>
+    <a class="brand" href="{% url 'pages:home' %}">{{ academy.name }}</a>
     <nav>
-      <a href="{% url 'pages:home' %}">Home</a>
-      <a href="{% url 'pages:sample_dashboard' %}">Sample dashboard</a>
+      <a href="{% url 'pages:home' %}#about">About</a>
+      <a href="{% url 'pages:home' %}#team">Team</a>
+      <a href="{% url 'pages:sample_dashboard' %}">Dashboard</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
-  <footer>Early version, running on this computer only.</footer>
+  <footer>
+    <span>{{ academy.email }} &nbsp; {{ academy.phone }}</span>
+    <span>Sample website: coaches, students, contact details and numbers are made up.</span>
+  </footer>
 </body>
 </html>
