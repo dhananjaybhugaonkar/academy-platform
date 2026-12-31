@@ -1,0 +1,4 @@
+# Django 5.2 is the long-term support release (security fixes until April 2028).
+Django~=5.2.20
+# Reads local settings from the .env file.
+python-dotenv~=1.2

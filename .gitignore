@@ -1,0 +1,24 @@
+# Secrets and local settings (never commit these)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local database and uploaded files (may hold student data)
+*.sqlite3
+*.sqlite3-journal
+backend/media/
+backend/staticfiles/
+
+# Logs, test output, editor and system files
+*.log
+.coverage
+htmlcov/
+.vscode/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
