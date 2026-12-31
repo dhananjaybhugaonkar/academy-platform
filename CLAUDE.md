@@ -1,10 +1,35 @@
 # Academy Platform: guidance for Claude
 
-The owner is a beginner who is learning while building. Explain changes in plain words.
+## Teaching the owner
+The owner, Dhananjay, is a beginner who is learning while building.
+- Go slowly: one small step per reply, then wait for the owner before the next one.
+- Use plain words, and explain any new technical term the first time it appears.
+- Name the life cycle stage of each step (plan, design, build, test, review, release) and
+  say why it matters.
+- Show how something looks first, with made-up data, before building the real part.
+- For an error, explain what it means in simple words, then fix it.
+- When the owner has to act, give exact clicks or one PowerShell command.
 
 ## Product
 Multi-academy, multi-subject SaaS. Chess first, then math, science and others.
 Keep it a modular Django monolith; subject modules stay separate from shared code.
+
+## Where things are
+- `backend/accounts/`: users, sign in by email
+- `backend/academies/`: academies, memberships and roles, private pages, `setup_academy` command
+- `backend/demos/`: free demo booking and the owner's private request list
+- `backend/pages/`: home page and sample coach, student and parent pages. All their words and
+  made-up numbers are in `sample_data.py`; colors and spacing are in `static/pages/style.css`.
+- The site is for Chess Hacks Academy, with the owner's real name, logo and photo. The coaches,
+  students and numbers are made up. The owner's bio and the About text are still placeholders.
+  Do not invent facts about the owner.
+- Look: simple, clutter free and beautiful, on computers and phones.
+
+## Current state (2026-12-31)
+- Next step: the owner tries the free demo booking, then item B in the ticket list.
+- `main` holds only ticket 1. Later work is on branches stacked on each other, and the newest,
+  `sample-parent-dashboard`, contains all of it. The owner has not approved merging to `main`
+  yet, so ask first. Start new work on a new branch from the newest one.
 
 ## Way of working
 - Implement only the ticket that was asked for, then stop.
@@ -19,6 +44,7 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - Do not claim coaches are FIDE rated until the owner confirms it.
 
 ## Commands (from the repository root)
+- The site may already be running at http://127.0.0.1:8000/. Check before starting it again.
 - Run: `.venv\Scripts\python.exe backend\manage.py runserver`
 - Test: `.venv\Scripts\python.exe backend\manage.py test backend`
 - Migrate: `.venv\Scripts\python.exe backend\manage.py migrate`
@@ -35,7 +61,7 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 9. Chessboard, PGN upload, game and variation navigation
 10. PGN-based homework exercise with recorded completion
 
-### Added by the owner on 2026-12-31 (do these before ticket 4)
+### Added by the owner on 2026-12-31 (A to E come before ticket 4)
 - A. Free demo booking: public form, private request list, assign a coach (done)
 - B. Website editor for academy owners and admins, without code: About text and photos
 - C. Website editor: fees
