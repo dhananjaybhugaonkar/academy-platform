@@ -3,6 +3,8 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
+from pages.sample_data import ACADEMY
+
 User = get_user_model()
 
 
@@ -77,6 +79,11 @@ class SignInTests(TestCase):
         return self.client.post(
             self.url, {'username': 'Coach@example.com', 'password': password, **extra}
         )
+
+    def test_page_shows_the_academy_logo_and_name(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, ACADEMY['name'])
+        self.assertContains(response, ACADEMY['logo'])
 
     def test_sign_in_then_sign_out(self):
         self.assertRedirects(self.sign_in(), reverse('academies:list'))

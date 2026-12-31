@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ site.name }}{% endblock %}</title>
+  <title>{% block title %}{{ site_info.name }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'pages/style.css' %}">
 </head>
 <body>
   {# Every page shares this top bar. Each page fills in the "content" block. #}
   <header class="top">
-    <a class="brand" href="{% url 'pages:home' %}"><img src="{% static site.logo %}" alt="Chess Hacks logo">{{ site.name }}</a>
+    <a class="brand" href="{% url 'pages:home' %}"><img src="{% static site_info.logo %}" alt="Chess Hacks logo">{{ site_info.name }}</a>
     <nav>
       <a href="{% url 'pages:home' %}#about">About</a>
       <a href="{% url 'pages:home' %}#team">Team</a>
@@ -24,7 +24,7 @@
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>
-    <span>{{ site.email }} &nbsp; {{ site.phone }}</span>
+    <span>{{ site_info.email }} &nbsp; {{ site_info.phone }}</span>
     <span>Sample website: coaches, students, contact details and numbers are made up.</span>
   </footer>
 </body>

@@ -32,7 +32,7 @@ footer { padding-block: 28px; background: var(--dark); color: #fff; font-size: 1
 .narrow { max-width: 420px; }
 .narrow label { display: block; margin: 16px 0 6px; font-weight: 600; }
 .narrow input { width: 100%; padding: 12px; border: 1px solid #a89d8c; border-radius: 6px; font: inherit; }
-.narrow button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.narrow button { margin-top: 24px; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .errorlist { color: #a11212; font-weight: 600; }
 .plain li { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-top: 1px solid #e6ddcd; }
 .plain li > :first-child { flex: 1 1 14em; overflow-wrap: anywhere; }
