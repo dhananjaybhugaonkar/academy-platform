@@ -5,7 +5,7 @@ from django.shortcuts import render
 
 from academies.models import Academy
 
-from .sample_data import ACADEMY, CLASSES, COACHES, OWNER, STUDENTS
+from .sample_data import ACADEMY, CLASSES, COACHES, OWNER, PARENT, STUDENTS
 
 # A chess position written as text. Each row of the board is separated by "/",
 # and a number means that many empty squares. White can checkmate in one move.
@@ -71,13 +71,49 @@ def sample_dashboard(request):
     )
 
 
-def sample_student(request, slug):
-    """Shows one made-up student, found by the last part of the web address."""
+def find_student(slug):
     for student in STUDENTS:
         if student['slug'] == slug:
-            break
-    else:
-        raise Http404('No sample student has that name.')
+            return student
+    raise Http404('No sample student has that name.')
+
+
+def hours_and_minutes(minutes):
+    """Turns 200 into "3 h 20 min"."""
+    hours, rest = divmod(minutes, 60)
+    return f'{hours} h {rest} min' if rest else f'{hours} h'
+
+
+def sample_parent(request):
+    """Shows what a parent will see about their own child. Made-up data only."""
+    child = find_student(PARENT['child'])
+    history = child['chess_com']['history']
+    known_minutes = [row['minutes'] for row in PARENT['playing_time'] if row['minutes'] is not None]
+    return render(
+        request,
+        'pages/sample_parent.html',
+        {
+            'parent': PARENT,
+            'child': child,
+            'class_time': hours_and_minutes(child['attended'] * PARENT['class_minutes']),
+            'homework_done': sum(item['score'] is not None for item in PARENT['homework']),
+            'playing_time': [
+                {
+                    'source': row['source'],
+                    'time': None if row['minutes'] is None else hours_and_minutes(row['minutes']),
+                }
+                for row in PARENT['playing_time']
+            ],
+            'known_time': hours_and_minutes(sum(known_minutes)),
+            'points': rating_chart(history),
+            'gain': history[-1] - history[0],
+        },
+    )
+
+
+def sample_student(request, slug):
+    """Shows one made-up student, found by the last part of the web address."""
+    student = find_student(slug)
     history = student['chess_com']['history']
     return render(
         request,

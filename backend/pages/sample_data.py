@@ -108,3 +108,31 @@ CLASSES = [
     {'time': '5:15 PM', 'group': 'Intermediate', 'topic': 'Rook endgames'},
     {'time': '6:30 PM', 'group': 'Tournament group', 'topic': 'Game review'},
 ]
+
+# The sample parent page follows one student from the list above.
+PARENT = {
+    'name': 'Laura Bennett',
+    'child': 'noah',  # The student's "slug".
+    'class_minutes': 60,
+    'next_class': 'Tuesday at 6:30 PM (Game review)',
+    # score is out of 10. None means the homework is not done yet.
+    'homework': [
+        {'task': 'Mate in two, set 4', 'score': None},
+        {'task': 'Review your last lost game', 'score': 9},
+        {'task': 'Rook and pawn endings', 'score': 8},
+        {'task': 'Knight forks, set 2', 'score': 10},
+        {'task': 'Opening plan as white', 'score': 9},
+        {'task': 'Mate in two, set 3', 'score': 9},
+    ],
+    'ratings': [
+        {'source': 'FIDE', 'type': 'Standard', 'rating': 1428, 'updated': 'Dec 1, 2026'},
+        {'source': 'Chess.com', 'type': 'Rapid', 'rating': 1482, 'updated': 'Dec 31, 2026'},
+        {'source': 'Lichess', 'type': 'Rapid', 'rating': 1690, 'updated': 'Dec 31, 2026'},
+    ],
+    # None means the source does not tell us, so the page says so instead of guessing.
+    'playing_time': [
+        {'source': 'Practice on this website', 'minutes': 200},
+        {'source': 'Lichess', 'minutes': 840},
+        {'source': 'Chess.com', 'minutes': None},
+    ],
+}

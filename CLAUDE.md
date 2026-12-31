@@ -42,5 +42,8 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - D. Website editor: reviews and student success stories. Publish only with permission,
   and with a parent's permission for any child's name or photo.
 - E. Email the owner about new demo requests, and show coaches their assigned demos
+- F. Parent dashboard: homework, FIDE, Chess.com and Lichess ratings, classes and hours,
+  playing time. The sample page is done. Real numbers need tickets 4 to 7 and the rating
+  connections. Always show the source and update time, and never guess missing time.
 - Before real visitors use the site: limit repeated form posts, and decide how long to
   keep parents' contact details.

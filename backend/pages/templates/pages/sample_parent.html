@@ -1,0 +1,60 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Parent dashboard (sample){% endblock %}
+
+{% block content %}
+<section class="page">
+  <div class="person">
+    {% include 'pages/portrait.html' with person=child %}
+    <div><h1>{{ child.name }}</h1>
+      <p>Hello, {{ parent.name }}. Next class is {{ parent.next_class }}</p></div>
+  </div>
+
+  <dl class="numbers">
+    <div><dt>Classes attended</dt><dd>{{ child.attended }} of 8</dd></div>
+    <div><dt>Time in class</dt><dd>{{ class_time }}</dd></div>
+    <div><dt>Homework done</dt><dd>{{ homework_done }} of {{ parent.homework|length }}</dd></div>
+  </dl>
+
+  <div class="pair">
+    <section>
+      <h2>Ratings</h2>
+      <ul class="plain">
+        {% for row in parent.ratings %}
+        <li><span>{{ row.source }} {{ row.type|lower }}<small>Updated {{ row.updated }}</small></span><b>{{ row.rating }}</b></li>
+        {% endfor %}
+      </ul>
+      <small>Each site counts ratings its own way, so compare each number only with itself over time.</small>
+      <h3>Chess.com rapid: up {{ gain }} points in 6 months</h3>
+      <svg viewBox="0 0 600 160" role="img" aria-label="Line showing the Chess.com rapid rating over 6 months">
+        <polyline points="{% for point in points %}{{ point.x }},{{ point.y }} {% endfor %}"/>
+        {% for point in points %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="7"/>{% endfor %}
+      </svg>
+    </section>
+
+    <section>
+      <h2>Homework</h2>
+      <ul class="plain">
+        {% for item in parent.homework %}
+        <li><span>{{ item.task }}</span><b>{% if item.score is None %}To do{% else %}{{ item.score }} / 10{% endif %}</b></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Playing time</h2>
+      <ul class="plain">
+        {% for row in playing_time %}
+        <li><span>{{ row.source }}</span><b>{{ row.time|default:'Not shared' }}</b></li>
+        {% endfor %}
+      </ul>
+      <p>Known total: at least {{ known_time }}</p>
+    </section>
+
+    <section>
+      <h2>Coach's note</h2>
+      <p>{{ child.note }}</p>
+    </section>
+  </div>
+</section>
+{% endblock %}

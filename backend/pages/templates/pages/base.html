@@ -13,7 +13,8 @@
     <nav>
       <a href="{% url 'pages:home' %}#about">About</a>
       <a href="{% url 'pages:home' %}#team">Team</a>
-      <a href="{% url 'pages:sample_dashboard' %}">Dashboard</a>
+      <a href="{% url 'pages:sample_dashboard' %}">Coach view</a>
+      <a href="{% url 'pages:sample_parent' %}">Parent view</a>
       {% if user.is_authenticated %}
       <a href="{% url 'academies:list' %}">My academies</a>
       <form method="post" action="{% url 'accounts:sign_out' %}">{% csrf_token %}<button>Sign out</button></form>
