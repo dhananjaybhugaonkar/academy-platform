@@ -7,6 +7,8 @@ on GitHub. Real academies will add their data through the database later.
 """
 
 ACADEMY = {
+    # The academy's "web name" in the database. The booking button uses it.
+    'slug': 'chess-hacks',
     'name': 'Chess Hacks Academy',
     'tagline': 'Learn chess, one good move at a time.',
     # Placeholder text: replace both lines with your own story.

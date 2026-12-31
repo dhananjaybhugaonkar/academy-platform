@@ -6,6 +6,9 @@
 <section class="page">
   <p><a href="{% url 'academies:list' %}">Back to my academies</a></p>
   <h1>{{ academy.name }}</h1>
+  {% if can_manage %}
+  <p><a class="button" href="{% url 'demos:list' academy.pk %}">Free demo requests</a></p>
+  {% endif %}
   <h2>People you can see</h2>
   <ul class="plain">
     {% for member in members %}

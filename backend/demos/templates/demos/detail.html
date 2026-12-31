@@ -1,0 +1,24 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Demo request{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'demos:list' demo.academy.pk %}">Back to all requests</a></p>
+  <h1>{{ demo.parent_name }}</h1>
+  {% for message in messages %}<p class="saved" role="status">{{ message }}</p>{% endfor %}
+  <dl class="details">
+    <dt>Phone</dt><dd>{{ demo.phone }}</dd>
+    <dt>Email</dt><dd>{{ demo.email }}</dd>
+    <dt>Child's level</dt><dd>{{ demo.get_level_display }}</dd>
+    <dt>Times that suit</dt><dd>{{ demo.preferred_times }}</dd>
+    <dt>Asked on</dt><dd>{{ demo.created_at|date:'M j, Y, g:i A' }}</dd>
+  </dl>
+  <h2>Arrange the demo</h2>
+  <form class="form" method="post">
+    {% csrf_token %}
+    {% include 'demos/fields.html' %}
+    <button class="button">Save</button>
+  </form>
+</section>
+{% endblock %}

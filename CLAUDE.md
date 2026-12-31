@@ -16,6 +16,7 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
   Start queries from `Academy.objects.for_user(user)` or `Membership.objects.visible_to(user)`.
 - Django admin shows every academy, so only platform staff may have `is_staff`.
 - The GitHub repository is public: never commit secrets or personal data.
+- Do not claim coaches are FIDE rated until the owner confirms it.
 
 ## Commands (from the repository root)
 - Run: `.venv\Scripts\python.exe backend\manage.py runserver`
@@ -33,3 +34,13 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 8. Coach and student dashboards with test accounts
 9. Chessboard, PGN upload, game and variation navigation
 10. PGN-based homework exercise with recorded completion
+
+### Added by the owner on 2026-12-31 (do these before ticket 4)
+- A. Free demo booking: public form, private request list, assign a coach (done)
+- B. Website editor for academy owners and admins, without code: About text and photos
+- C. Website editor: fees
+- D. Website editor: reviews and student success stories. Publish only with permission,
+  and with a parent's permission for any child's name or photo.
+- E. Email the owner about new demo requests, and show coaches their assigned demos
+- Before real visitors use the site: limit repeated form posts, and decide how long to
+  keep parents' contact details.

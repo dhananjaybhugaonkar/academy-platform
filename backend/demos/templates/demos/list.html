@@ -1,0 +1,21 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Free demo requests{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:detail' academy.pk %}">Back to {{ academy.name }}</a></p>
+  <h1>Free demo requests</h1>
+  <ul class="plain">
+    {% for demo in demo_requests %}
+    <li>
+      <a href="{% url 'demos:detail' academy.pk demo.pk %}">{{ demo.parent_name }}</a>
+      <span>{{ demo.get_status_display }}</span>
+      <span>{% if demo.demo_time %}Demo {{ demo.demo_time|date:'M j, g:i A' }}{% else %}Asked {{ demo.created_at|date:'M j, g:i A' }}{% endif %}</span>
+    </li>
+    {% empty %}
+    <li>No requests yet. They appear here when a parent fills in the booking page.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

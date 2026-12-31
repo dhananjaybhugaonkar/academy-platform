@@ -1,0 +1,17 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Book a free demo class{% endblock %}
+
+{% block content %}
+<section class="page">
+  <h1>Book a free demo class</h1>
+  <p>Tell us how to reach you. {{ academy.name }} will contact you to agree on a time.</p>
+  <form class="form" method="post">
+    {% csrf_token %}
+    {% include 'demos/fields.html' %}
+    <div class="trap" aria-hidden="true">Leave this empty {{ form.website }}</div>
+    <button class="button">Ask for my free demo</button>
+    <small>Only the people who run {{ academy.name }} and this website can see these details.</small>
+  </form>
+</section>
+{% endblock %}

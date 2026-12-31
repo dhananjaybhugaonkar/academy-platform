@@ -22,10 +22,10 @@ Paste the printed value after `SECRET_KEY=` in `.env`, then create the database:
 .\.venv\Scripts\python.exe backend\manage.py migrate
 ```
 
-Create your own admin account. You choose the email and password:
+Create your own account and your academy. You choose the email and password:
 
 ```powershell
-.\.venv\Scripts\python.exe backend\manage.py createsuperuser
+.\.venv\Scripts\python.exe backend\manage.py setup_academy
 ```
 
 ## Run the site
@@ -50,6 +50,7 @@ Open http://127.0.0.1:8000/admin/ and press Ctrl+C in the terminal to stop the s
 | `backend/config/` | Project settings and web addresses (URLs) |
 | `backend/accounts/` | People who sign in (by email) |
 | `backend/academies/` | Academies, and who has which role in them |
+| `backend/demos/` | Free demo booking and the owner's private request list |
 | `backend/pages/` | Sample pages. Edit their words in `sample_data.py` |
 | `backend/pages/static/pages/` | Colors, spacing and pictures |
 | `.env` | Your local secrets, never committed |

@@ -6,7 +6,11 @@
   <div>
     <h1>{{ academy.name }}</h1>
     <p>{{ academy.tagline }}</p>
+    {% if can_book %}
+    <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class</a>
+    {% else %}
     <a class="button" href="{% url 'pages:sample_dashboard' %}">Open the coach dashboard</a>
+    {% endif %}
   </div>
   <img src="{% static academy.photo %}" alt="{{ owner.name }} at a chessboard">
 </section>

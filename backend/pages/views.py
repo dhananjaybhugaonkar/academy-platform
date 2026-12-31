@@ -3,6 +3,8 @@
 from django.http import Http404
 from django.shortcuts import render
 
+from academies.models import Academy
+
 from .sample_data import ACADEMY, CLASSES, COACHES, OWNER, STUDENTS
 
 # A chess position written as text. Each row of the board is separated by "/",
@@ -50,6 +52,8 @@ def home(request):
             'owner': OWNER,
             'coaches': COACHES,
             'squares': board_squares(PUZZLE),
+            # The button appears once this academy exists in the database.
+            'can_book': Academy.objects.filter(slug=ACADEMY['slug']).exists(),
         },
     )
 

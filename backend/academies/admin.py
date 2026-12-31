@@ -13,7 +13,7 @@ class MembershipInline(admin.TabularInline):
 
 @admin.register(Academy)
 class AcademyAdmin(admin.ModelAdmin):
-    list_display = ('name', 'plan', 'time_zone', 'created_at')
+    list_display = ('name', 'slug', 'plan', 'time_zone', 'created_at')
     list_filter = ('plan',)
     search_fields = ('name',)
     readonly_fields = ('created_at',)

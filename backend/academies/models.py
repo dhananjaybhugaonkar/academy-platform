@@ -26,6 +26,18 @@ class AcademyQuerySet(models.QuerySet):
             memberships__user=user, memberships__status=Membership.Status.ACTIVE
         ).distinct()
 
+    def managed_by(self, user):
+        """Only the academies where this person is an active owner or admin."""
+        if not user.is_authenticated:
+            return self.none()
+        return self.filter(
+            memberships__in=Membership.objects.filter(
+                user=user,
+                status=Membership.Status.ACTIVE,
+                role__in=Membership.MANAGER_ROLES,
+            )
+        ).distinct()
+
 
 class Academy(models.Model):
     """One customer of the platform. Its private records will all point back here."""
@@ -36,6 +48,14 @@ class Academy(models.Model):
         PRO = 'pro', 'Pro'
 
     name = models.CharField(max_length=200)
+    slug = models.SlugField(
+        'web name',
+        unique=True,
+        null=True,
+        blank=True,
+        help_text='Used in public web addresses, for example chess-hacks. '
+        'Leave empty to keep the academy off the public website.',
+    )
     plan = models.CharField(max_length=20, choices=Plan.choices, default=Plan.STARTER)
     brand_color = models.CharField(
         max_length=7,

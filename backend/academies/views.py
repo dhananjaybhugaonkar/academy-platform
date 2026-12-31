@@ -20,4 +20,12 @@ def academy_detail(request, pk):
         .filter(academy=academy)
         .select_related('user')
     )
-    return render(request, 'academies/detail.html', {'academy': academy, 'members': members})
+    return render(
+        request,
+        'academies/detail.html',
+        {
+            'academy': academy,
+            'members': members,
+            'can_manage': Academy.objects.managed_by(request.user).filter(pk=pk).exists(),
+        },
+    )
