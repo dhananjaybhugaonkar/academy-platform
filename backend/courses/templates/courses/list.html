@@ -1,0 +1,18 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Courses and fees{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:detail' academy.pk %}">Back to {{ academy.name }}</a></p>
+  <h1>Courses and fees</h1>
+  {% include 'academies/messages.html' %}
+  {% if academy.slug %}<p>Click a course to change its words or fee. <a href="{% url 'courses:public_list' academy.slug %}">See what parents see</a></p>{% endif %}
+  <ul class="plain">
+    {% for course in courses %}
+    <li><a href="{% url 'courses:edit' academy.pk course.pk %}">{{ course.name }}</a><span>{{ course.fee_text }}</span><span>{% if course.is_published %}On the website{% else %}Hidden{% endif %}</span></li>
+    {% empty %}<li>No courses yet.</li>{% endfor %}
+  </ul>
+  <a class="button" href="{% url 'courses:new' academy.pk %}">Add a course</a>
+</section>
+{% endblock %}

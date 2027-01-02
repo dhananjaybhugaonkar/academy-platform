@@ -86,7 +86,7 @@ class SignInTests(TestCase):
         self.assertContains(response, ACADEMY['logo'])
 
     def test_sign_in_then_sign_out(self):
-        self.assertRedirects(self.sign_in(), reverse('academies:list'))
+        self.assertRedirects(self.sign_in(), reverse('academies:start'), target_status_code=302)
         self.assertRedirects(self.client.post(reverse('accounts:sign_out')), '/')
         self.assertEqual(self.client.get(reverse('academies:list')).status_code, 302)
 
@@ -95,4 +95,4 @@ class SignInTests(TestCase):
 
     def test_sign_in_never_sends_people_to_another_website(self):
         response = self.sign_in(next='https://evil.example/')
-        self.assertRedirects(response, reverse('academies:list'))
+        self.assertRedirects(response, reverse('academies:start'), target_status_code=302)

@@ -1,0 +1,18 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ homework.title }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'classes:my_children' academy.pk %}">Back</a></p>
+  <h1>{{ homework.title }}</h1>
+  <p>For {{ child.name }}</p>
+  {% include 'classes/homework_text.html' %}
+  {% if form %}
+  <form class="form" method="post">{% csrf_token %}{% include 'academies/fields.html' %}<button class="button">Send to my coach</button></form>
+  {% else %}
+  <h2>Your answer</h2>{% if submission.answer %}{{ submission.answer|linebreaks }}{% else %}<p>Done in class.</p>{% endif %}
+  <h2>Score: {{ submission.score }} / 10</h2>{{ submission.feedback|linebreaks }}
+  {% endif %}
+</section>
+{% endblock %}

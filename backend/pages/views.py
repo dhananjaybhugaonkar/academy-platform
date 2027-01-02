@@ -6,6 +6,7 @@ from django.shortcuts import render
 from academies.models import Academy
 
 from .sample_data import ACADEMY, CLASSES, COACHES, OWNER, PARENT, STUDENTS
+from .site import get_site
 
 # A chess position written as text. Each row of the board is separated by "/",
 # and a number means that many empty squares. White can checkmate in one move.
@@ -44,13 +45,15 @@ def rating_chart(history):
 
 
 def home(request):
+    site = get_site()
     return render(
         request,
         'pages/home.html',
         {
-            'academy': ACADEMY,
-            'owner': OWNER,
-            'coaches': COACHES,
+            'academy': site,
+            'owner': site['owner'],
+            # Made-up coaches show only until the owner saves real words in the editor.
+            'coaches': COACHES if site['is_sample'] else [],
             'squares': board_squares(PUZZLE),
             # The button appears once this academy exists in the database.
             'can_book': Academy.objects.filter(slug=ACADEMY['slug']).exists(),
@@ -67,7 +70,10 @@ def sample_dashboard(request):
     return render(
         request,
         'pages/sample_dashboard.html',
-        {'academy': ACADEMY, 'coach': OWNER, 'classes': classes, 'students': STUDENTS},
+        {
+            'academy': ACADEMY, 'coach': OWNER, 'classes': classes, 'students': STUDENTS,
+            'sample_page': True,
+        },
     )
 
 
@@ -93,6 +99,7 @@ def sample_parent(request):
         request,
         'pages/sample_parent.html',
         {
+            'sample_page': True,
             'parent': PARENT,
             'child': child,
             'class_time': hours_and_minutes(child['attended'] * PARENT['class_minutes']),
@@ -120,6 +127,7 @@ def sample_student(request, slug):
         'pages/sample_student.html',
         {
             'academy': ACADEMY,
+            'sample_page': True,
             'student': student,
             'points': rating_chart(history),
             'gain': history[-1] - history[0],

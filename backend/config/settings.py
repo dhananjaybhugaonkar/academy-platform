@@ -52,6 +52,10 @@ INSTALLED_APPS = [
     'accounts',
     'academies',
     'demos',
+    'website',
+    'courses',
+    'families',
+    'classes',
     'pages',
 ]
 
@@ -102,7 +106,7 @@ AUTH_USER_MODEL = 'accounts.User'
 
 # Where people sign in, and where they go afterwards.
 LOGIN_URL = 'accounts:sign_in'
-LOGIN_REDIRECT_URL = 'academies:list'
+LOGIN_REDIRECT_URL = 'academies:start'
 LOGOUT_REDIRECT_URL = 'pages:home'
 
 
@@ -155,6 +159,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Photos uploaded in the website editor. Never committed.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

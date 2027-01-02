@@ -1,6 +1,8 @@
 {# Shows a person's photo, or draws them from the "look" in sample_data.py. #}
 {% load static %}
-{% if person.photo %}
+{% if person.photo_url %}
+<img class="portrait" src="{{ person.photo_url }}" alt="Photo of {{ person.name }}">
+{% elif person.photo %}
 <img class="portrait" src="{% static person.photo %}" alt="Photo of {{ person.name }}">
 {% else %}
 <svg class="portrait" viewBox="0 0 200 200" role="img" aria-label="Drawing of {{ person.name }}">

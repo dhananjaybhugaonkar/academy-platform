@@ -12,9 +12,10 @@
     <a class="button" href="{% url 'pages:sample_dashboard' %}">Open the coach dashboard</a>
     {% endif %}
   </div>
-  <img src="{% static academy.photo %}" alt="{{ owner.name }} at a chessboard">
+  <img src="{{ academy.photo_url }}" alt="{{ owner.name }} at a chessboard">
 </section>
 
+{% if academy.about %}
 <section class="about" id="about">
   <img src="{% static academy.logo %}" alt="Chess Hacks logo">
   <div>
@@ -22,6 +23,7 @@
     {% for paragraph in academy.about %}<p>{{ paragraph }}</p>{% endfor %}
   </div>
 </section>
+{% endif %}
 
 <section class="team" id="team">
   <h2>Meet the team</h2>

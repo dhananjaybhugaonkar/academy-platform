@@ -1,0 +1,18 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'courses:public_list' academy.slug %}">All courses</a></p>
+  <h1>{{ course.name }}</h1>
+  <p>{{ course.summary }}</p>
+  {% if course.learn_list %}
+  <h2>What students learn</h2>
+  <ul class="learn">{% for line in course.learn_list %}<li>{{ line }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h2>Fee</h2>
+  <p>{{ course.fee_text }}</p>
+  <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class</a>
+</section>
+{% endblock %}

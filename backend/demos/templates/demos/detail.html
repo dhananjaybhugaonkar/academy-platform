@@ -14,6 +14,7 @@
     <dt>Times that suit</dt><dd>{{ demo.preferred_times }}</dd>
     <dt>Asked on</dt><dd>{{ demo.created_at|date:'M j, Y, g:i A' }}</dd>
   </dl>
+  <p><a href="{% url 'families:new' demo.academy.pk %}?demo={{ demo.pk }}">They want to join: add this family</a></p>
   <h2>Arrange the demo</h2>
   <form class="form" method="post">
     {% csrf_token %}

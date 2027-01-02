@@ -26,17 +26,19 @@ class AcademyQuerySet(models.QuerySet):
             memberships__user=user, memberships__status=Membership.Status.ACTIVE
         ).distinct()
 
-    def managed_by(self, user):
-        """Only the academies where this person is an active owner or admin."""
+    def with_role(self, user, roles):
+        """Only the academies where this person is active in one of these roles."""
         if not user.is_authenticated:
             return self.none()
         return self.filter(
             memberships__in=Membership.objects.filter(
-                user=user,
-                status=Membership.Status.ACTIVE,
-                role__in=Membership.MANAGER_ROLES,
+                user=user, status=Membership.Status.ACTIVE, role__in=roles
             )
         ).distinct()
+
+    def managed_by(self, user):
+        """Only the academies where this person is an active owner or admin."""
+        return self.with_role(user, Membership.MANAGER_ROLES)
 
 
 class Academy(models.Model):

@@ -3,7 +3,7 @@
 A web platform for small academies, tutors and coaching centers. It launches with
 chess and is designed to grow to math, science and other subjects.
 
-Status: ticket 3 of 10 (sign-in and private academy pages).
+Status: the main parts work on your own PC. It is not online yet.
 
 ## Set up on Windows
 
@@ -26,6 +26,12 @@ Create your own account and your academy. You choose the email and password:
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py setup_academy
+```
+
+Add the five chess courses with empty fees (safe to run twice):
+
+```powershell
+.\.venv\Scripts\python.exe backend\manage.py add_chess_courses
 ```
 
 ## Run the site
@@ -58,7 +64,12 @@ no `EMAIL_HOST_USER` in `.env`, nothing is sent: each email is saved as a file i
 | `backend/accounts/` | People who sign in (by email) |
 | `backend/academies/` | Academies, and who has which role in them |
 | `backend/demos/` | Free demo booking and the owner's private request list |
-| `backend/pages/` | Sample pages. Edit their words in `sample_data.py` |
+| `backend/website/` | Website editor: the owner's words, photos and contact details |
+| `backend/courses/` | Courses and fees, public and private pages |
+| `backend/families/` | Parents, children and their shared account |
+| `backend/classes/` | Groups, class times, attendance, homework and the family's page |
+| `backend/media/` | Uploaded photos, never committed |
+| `backend/pages/` | Public home page and sample pages. Sample words are in `sample_data.py` |
 | `backend/pages/static/pages/` | Colors, spacing and pictures |
 | `.env` | Your local secrets, never committed |
 | `requirements.txt` | Python packages the project needs |

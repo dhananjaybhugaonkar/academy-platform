@@ -1,0 +1,12 @@
+{# Draws every box of a form with its label, mistakes and help text. #}
+{{ form.non_field_errors }}
+{% for field in form %}
+{% if field.use_fieldset %}
+<fieldset><legend>{{ field.label|capfirst }}</legend>{{ field.errors }}{{ field }}
+{% else %}
+<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>
+{{ field.errors }}{{ field }}
+{% endif %}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+{% if field.use_fieldset %}</fieldset>{% endif %}
+{% endfor %}

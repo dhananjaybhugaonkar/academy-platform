@@ -1,0 +1,36 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ family.parent_name }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'families:list' academy.pk %}">Back to all families</a></p>
+  <h1>{{ family.parent_name }}</h1>
+  {% include 'academies/messages.html' %}
+  <div class="pair">
+    <section>
+      <h2>Children</h2>
+      <ul class="plain">
+        {% for student in family.students.all %}
+        <li><a href="{% url 'families:student' academy.pk family.pk student.pk %}">{{ student.name }}</a><span>{% if not student.is_active %}Not taking classes{% endif %}</span></li>
+        {% empty %}<li>No children yet.</li>{% endfor %}
+      </ul>
+      <p><a href="{% url 'families:student_new' academy.pk family.pk %}">Add a child</a></p>
+
+      <h2 class="gap">Account</h2>
+      <p>{{ family.account_status }}</p>
+      <form method="post" action="{% url 'families:approve' academy.pk family.pk %}">{% csrf_token %}
+        <button class="button">{% if not family.membership %}They paid: approve and send the link{% elif family.membership.status == 'active' %}Send the link again{% else %}Give access again{% endif %}</button>
+      </form>
+      <small>We email {{ family.email }} a link. The parent chooses their own password. Parent and children share this account.</small>
+      {% if family.membership.status == 'active' %}
+      <form method="post" action="{% url 'families:pause' academy.pk family.pk %}">{% csrf_token %}<button class="link">Pause access</button></form>
+      {% endif %}
+    </section>
+    <section>
+      <h2>Details</h2>
+      <form class="form" method="post">{% csrf_token %}{% include 'academies/fields.html' %}<button class="button">Save</button></form>
+    </section>
+  </div>
+</section>
+{% endblock %}

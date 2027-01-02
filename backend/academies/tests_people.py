@@ -1,0 +1,123 @@
+"""Coaches, account links and where people land after sign-in."""
+
+import re
+from unittest.mock import patch
+
+from django.core import mail
+from django.urls import reverse
+
+from .invites import give_access
+from .models import Academy, Membership
+from .testing import AcademyTestCase, Role, Status, User, add_member
+
+
+def link_in(email):
+    return re.search(r'http://testserver(\S+)', email.body).group(1)
+
+
+class CoachTests(AcademyTestCase):
+    def setUp(self):
+        self.url = reverse('academies:coaches', args=[self.knights.pk])
+        self.pause_url = reverse('academies:coach_access', args=[self.knights.pk, self.coach.pk])
+        self.post_only = (self.pause_url,)
+        self.client.force_login(self.owner)
+
+    def test_new_coach_chooses_a_password_from_the_email_and_signs_in(self):
+        self.client.post(self.url, {'name': 'Robin Example', 'email': 'Robin@Example.com'})
+        coach = User.objects.get(email='robin@example.com')
+        self.assertFalse(coach.has_usable_password())
+        self.assertFalse(coach.is_staff)
+        self.assertEqual(mail.outbox[0].to, ['robin@example.com'])
+        link = link_in(mail.outbox[0])
+        self.client.logout()
+        form_url = self.client.get(link).url
+        password = {'new_password1': 'quiet-river-stone-9', 'new_password2': 'quiet-river-stone-9'}
+        self.assertRedirects(self.client.post(form_url, password), reverse('accounts:password_reset_complete'))
+        self.assertTrue(self.client.login(username='robin@example.com', password='quiet-river-stone-9'))
+        self.client.logout()
+        self.assertContains(self.client.get(link), 'This link no longer works')
+
+    def test_person_with_a_password_keeps_it(self):
+        user = User.objects.create_user('robin@example.com', 'quiet-river-stone-9')
+        self.client.post(self.url, {'name': 'Robin', 'email': 'robin@example.com'})
+        self.assertEqual(link_in(mail.outbox[0]), reverse('accounts:sign_in'))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('quiet-river-stone-9'))
+
+    def test_pause_and_give_access_again(self):
+        self.client.post(self.pause_url, {'action': 'pause'})
+        self.coach.refresh_from_db()
+        self.assertEqual(self.coach.status, Status.SUSPENDED)
+        self.client.post(self.pause_url, {'action': 'send'})
+        self.coach.refresh_from_db()
+        self.assertEqual(self.coach.status, Status.ACTIVE)
+
+    def test_this_page_cannot_pause_an_owner_or_another_academys_coach(self):
+        owner = Membership.objects.get(user=self.owner)
+        for person in (owner, self.other_coach):
+            url = reverse('academies:coach_access', args=[self.knights.pk, person.pk])
+            self.assertEqual(self.client.post(url, {'action': 'pause'}).status_code, 404)
+            person.refresh_from_db()
+            self.assertEqual(person.status, Status.ACTIVE)
+
+    def test_email_problem_is_shown_and_access_is_kept(self):
+        with patch('academies.invites.send_mail', side_effect=OSError), self.assertLogs('academies.invites', 'ERROR'):
+            response = self.client.post(self.url, {'name': 'Robin', 'email': 'robin@example.com'}, follow=True)
+        self.assertContains(response, 'the email could not be sent')
+        self.assertTrue(Membership.objects.filter(user__email='robin@example.com').exists())
+
+    def test_everyone_else_is_refused(self):
+        self.assert_not_found(self.blocked_people(), [self.url, self.pause_url])
+        self.assert_sign_in_needed([self.url])
+
+
+class StartTests(AcademyTestCase):
+    def go(self, user):
+        self.client.force_login(user)
+        return self.client.get(reverse('academies:start')).url
+
+    def test_each_person_lands_on_their_own_page(self):
+        home = reverse('academies:detail', args=[self.knights.pk])
+        self.assertEqual(self.go(self.owner), home)
+        self.assertEqual(self.go(self.coach.user), home)
+        self.assertEqual(self.go(self.parent), reverse('classes:my_children', args=[self.knights.pk]))
+        add_member('owner@knights.example', self.rooks, Role.COACH)
+        self.assertEqual(self.go(self.owner), reverse('academies:list'))
+
+    def test_private_pages_do_not_say_the_records_are_made_up(self):
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get('/'), 'made up')
+        page = reverse('families:list', args=[self.knights.pk])
+        self.assertNotContains(self.client.get(page), 'made up')
+
+    def test_menu_shows_only_what_each_role_may_open(self):
+        page = reverse('academies:detail', args=[self.knights.pk])
+        families = reverse('families:list', args=[self.knights.pk])
+        groups = reverse('classes:groups', args=[self.knights.pk])
+        for user, sees_families, sees_groups in (
+            (self.owner, True, True), (self.coach.user, False, True), (self.parent, False, False),
+        ):
+            with self.subTest(user=user.email):
+                self.client.force_login(user)
+                html = self.client.get(page).content.decode()
+                self.assertEqual((families in html, groups in html), (sees_families, sees_groups))
+
+
+class GiveAccessTests(AcademyTestCase):
+    def test_role_is_given_only_in_this_academy(self):
+        give_access(self.knights, 'owner@rooks.example', Role.GUARDIAN)
+        self.assertFalse(Academy.objects.managed_by(self.other_owner).filter(pk=self.knights.pk).exists())
+
+
+class ForgotPasswordTests(AcademyTestCase):
+    def test_link_is_sent_only_to_real_accounts_but_the_page_looks_the_same(self):
+        User.objects.create_user('robin@example.com', 'quiet-river-stone-9')
+        url = reverse('accounts:password_reset')
+        self.assertContains(self.client.get(url), 'Forgot your password?')
+        pages = [
+            self.client.post(url, {'email': email}, follow=True).content
+            for email in ('robin@example.com', 'nobody@example.com')
+        ]
+        self.assertEqual(pages[0], pages[1])
+        self.assertEqual([email.to for email in mail.outbox], [['robin@example.com']])
+        self.assertEqual(self.client.get(link_in(mail.outbox[0]), follow=True).status_code, 200)

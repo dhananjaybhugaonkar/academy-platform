@@ -1,0 +1,40 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ group.name }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'classes:groups' academy.pk %}">Back to all groups</a></p>
+  <h1>{{ group.name }}</h1>
+  {% include 'academies/messages.html' %}
+  <p>{{ group.course.name }}, coach: {% if group.coach %}{{ group.coach.user.get_full_name|default:group.coach.user.email }}{% else %}none yet{% endif %}.
+    {% if group.meeting_url %}<a href="{{ group.meeting_url }}" rel="noopener noreferrer" target="_blank">Open the online class</a>{% endif %}
+    {% if can_manage %}<a href="{% url 'classes:group_edit' academy.pk group.pk %}">Change group, coach or students</a>{% endif %}</p>
+  <div class="pair">
+    <section>
+      <h2>Next classes</h2>
+      <ul class="plain">
+        {% for session in upcoming %}<li><a href="{% url 'classes:session' academy.pk session.pk %}">{{ session.starts_at|date:'D, M j, g:i A' }}</a><span>{{ session.topic }}</span></li>
+        {% empty %}<li>No classes planned.</li>{% endfor %}
+      </ul>
+      <a class="button" href="{% url 'classes:session_new' academy.pk group.pk %}">Add classes</a>
+      <small>Time zone: {{ academy.time_zone }}</small>
+      <h2 class="gap">Past classes</h2>
+      <ul class="plain">
+        {% for session in past %}<li><a href="{% url 'classes:session' academy.pk session.pk %}">{{ session.starts_at|date:'D, M j, g:i A' }}</a><span>{% if session.marked %}Attendance saved{% else %}Mark attendance{% endif %}</span></li>
+        {% empty %}<li>None yet.</li>{% endfor %}
+      </ul>
+    </section>
+    <section>
+      <h2>Homework</h2>
+      <ul class="plain">
+        {% for item in homework %}<li><a href="{% url 'classes:homework' academy.pk item.pk %}">{{ item.title }}</a><span>{% if item.due_on %}By {{ item.due_on|date:'M j' }}{% endif %}</span></li>
+        {% empty %}<li>No homework yet.</li>{% endfor %}
+      </ul>
+      <a class="button" href="{% url 'classes:homework_new' academy.pk group.pk %}">Add homework</a>
+      <h2 class="gap">Students</h2>
+      <ul class="plain">{% for student in students %}<li>{{ student.name }}</li>{% empty %}<li>No students yet.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'pages/base.html' %}
+{% load static %}
+
+{% block title %}Edit your website{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:detail' academy.pk %}">Back to {{ academy.name }}</a></p>
+  <h1>Edit your website</h1>
+  {% include 'academies/messages.html' %}
+  <p>Change the words or choose a photo, and watch the preview. The public website changes when you click Save. <a href="{% url 'pages:home' %}">Open the public website</a></p>
+  <div class="editor">
+    <form class="form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include 'academies/fields.html' %}
+      <button class="button">Save changes</button>
+    </form>
+    <section class="preview" aria-label="Preview of your website">
+      <div class="preview-top">
+        <div><strong>{{ academy.name }}</strong><p id="preview-tagline">{{ form.tagline.value|default:'' }}</p></div>
+        <img id="preview-home_photo" src="{{ photos.home_photo }}" alt="Big photo on the home page">
+      </div>
+      <div class="preview-words">
+        <h2>About the academy</h2>
+        <p id="preview-about">{{ form.about.value|default:'' }}</p>
+        <div class="preview-owner">
+          <img id="preview-owner_photo" src="{{ photos.owner_photo }}" alt="Your photo">
+          <div><h3 id="preview-owner_name">{{ form.owner_name.value|default:'' }}</h3><p id="preview-owner_bio">{{ form.owner_bio.value|default:'' }}</p></div>
+        </div>
+        <small><span id="preview-email">{{ form.email.value|default:'' }}</span> <span id="preview-phone">{{ form.phone.value|default:'' }}</span></small>
+      </div>
+    </section>
+  </div>
+</section>
+<script src="{% static 'website/editor.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% autoescape off %}Hello{% if membership.user.first_name %} {{ membership.user.first_name }}{% endif %},
+
+{{ membership.academy.name }} has opened an account for you.
+Your sign-in email is {{ membership.user.email }}
+
+{% if needs_password %}Choose your own password here. The link works for 3 days and only once:{% else %}You already have a password for this website. Sign in here:{% endif %}
+{{ link }}
+
+Never share your password. If you did not expect this email, you can ignore it.
+{% endautoescape %}

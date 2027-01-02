@@ -1,4 +1,4 @@
-from .sample_data import ACADEMY
+from .site import get_site
 
 
 def site_info(request):
@@ -6,4 +6,4 @@ def site_info(request):
 
     It is not called "site" because Django's sign-in page already uses that name.
     """
-    return {'site_info': ACADEMY}
+    return {'site_info': get_site()}

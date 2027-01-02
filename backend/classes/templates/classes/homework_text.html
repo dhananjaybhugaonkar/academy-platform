@@ -1,0 +1,3 @@
+{{ homework.instructions|linebreaks }}
+{% if homework.link %}<p><a href="{{ homework.link }}" rel="noopener noreferrer" target="_blank">Open the exercise</a></p>{% endif %}
+{% if homework.due_on %}<p>Finish by {{ homework.due_on|date:'l, M j' }}.</p>{% endif %}

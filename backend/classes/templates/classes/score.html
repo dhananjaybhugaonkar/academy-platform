@@ -1,0 +1,14 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ student.name }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'classes:homework' academy.pk homework.pk %}">Back to {{ homework.title }}</a></p>
+  <h1>{{ student.name }}</h1>
+  <h2>Answer</h2>
+  {% if submission.submitted_at %}{{ submission.answer|linebreaks }}<small>Sent {{ submission.submitted_at|date:'M j, g:i A' }}</small>
+  {% else %}<p>No answer yet. You can still give a score, for example for work done in class.</p>{% endif %}
+  <form class="form" method="post">{% csrf_token %}{% include 'academies/fields.html' %}<button class="button">Save</button></form>
+</section>
+{% endblock %}

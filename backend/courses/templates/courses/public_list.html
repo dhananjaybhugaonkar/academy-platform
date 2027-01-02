@@ -1,0 +1,17 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Courses and fees{% endblock %}
+
+{% block content %}
+<section class="page">
+  <h1>Courses and fees</h1>
+  <p>Not sure which one fits your child? Book a free demo class and we will help you choose.</p>
+  <ul class="classes courses">
+    {% for course in courses %}
+    <li><h2><a href="{% url 'courses:public_detail' academy.slug course.slug %}">{{ course.name }}</a></h2>
+      <p>{{ course.summary }}</p><strong>{{ course.fee_text }}</strong></li>
+    {% empty %}<li>Our courses will appear here soon.</li>{% endfor %}
+  </ul>
+  <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class</a>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Groups and classes{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:detail' academy.pk %}">Back to {{ academy.name }}</a></p>
+  <h1>Groups and classes</h1>
+  {% include 'academies/messages.html' %}
+  <ul class="plain">
+    {% for group in groups %}
+    <li><a href="{% url 'classes:group' academy.pk group.pk %}">{{ group.name }}</a>
+      <span>{{ group.course.name }}</span><span>{{ group.size }} student{{ group.size|pluralize }}</span>
+      <span>{% if not group.is_active %}Stopped{% elif group.coach %}{{ group.coach.user.get_full_name|default:group.coach.user.email }}{% else %}No coach yet{% endif %}</span></li>
+    {% empty %}<li>No groups yet.</li>{% endfor %}
+  </ul>
+  {% if can_manage %}<a class="button" href="{% url 'classes:group_new' academy.pk %}">Add a group</a>{% endif %}
+  {% if my_demos %}
+  <h2 class="gap">Free demos you teach</h2>
+  <ul class="plain">
+    {% for demo in my_demos %}<li><span>{{ demo.demo_time|date:'D, M j, g:i A' }}</span><span>{{ demo.parent_name }}</span><span>{{ demo.get_level_display }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

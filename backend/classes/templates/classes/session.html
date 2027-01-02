@@ -1,0 +1,33 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Class{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'classes:group' academy.pk session.group_id %}">Back to {{ session.group.name }}</a></p>
+  <h1>{{ session.starts_at|date:'D, M j, g:i A' }}</h1>
+  {% include 'academies/messages.html' %}
+  <div class="pair">
+    <section>
+      <h2>Attendance</h2>
+      {% if session.has_started %}
+      <form class="form" method="post" action="{% url 'classes:attendance' academy.pk session.pk %}">
+        {% csrf_token %}
+        <p>{% if marked %}Saved. You can still correct it.{% else %}Tick everyone who came.{% endif %}</p>
+        {% for student, present in rows %}
+        <label class="tick"><input type="checkbox" name="present" value="{{ student.pk }}"{% if present %} checked{% endif %}> {{ student.name }}</label>
+        {% empty %}<p>This group has no students yet.</p>{% endfor %}
+        {% if rows %}<button class="button">Save attendance</button>{% endif %}
+      </form>
+      {% else %}
+      <p>You can mark attendance once the class has started.</p>
+      <form method="post" action="{% url 'classes:session_cancel' academy.pk session.pk %}">{% csrf_token %}<button class="link">Cancel this class</button></form>
+      {% endif %}
+    </section>
+    <section>
+      <h2>Class details</h2>
+      <form class="form" method="post">{% csrf_token %}{% include 'academies/fields.html' %}<button class="button">Save</button></form>
+    </section>
+  </div>
+</section>
+{% endblock %}

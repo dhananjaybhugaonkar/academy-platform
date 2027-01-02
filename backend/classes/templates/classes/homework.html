@@ -1,0 +1,18 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ homework.title }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'classes:group' academy.pk homework.group_id %}">Back to {{ homework.group.name }}</a></p>
+  <h1>{{ homework.title }}</h1>
+  {% include 'academies/messages.html' %}
+  {% include 'classes/homework_text.html' %}
+  <p><a href="{% url 'classes:homework_edit' academy.pk homework.pk %}">Change this homework</a></p>
+  <h2>Students</h2>
+  <ul class="plain">
+    {% for student, status in rows %}<li><a href="{% url 'classes:score' academy.pk homework.pk student.pk %}">{{ student.name }}</a><span>{{ status }}</span></li>
+    {% empty %}<li>This group has no students yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

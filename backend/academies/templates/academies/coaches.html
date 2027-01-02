@@ -1,0 +1,25 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Coaches{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:detail' academy.pk %}">Back to {{ academy.name }}</a></p>
+  <h1>Coaches</h1>
+  {% include 'academies/messages.html' %}
+  <ul class="plain">
+    {% for coach in coaches %}
+    <li><span>{{ coach.user.get_full_name|default:coach.user.email }}<small>{{ coach.user.email }}</small></span>
+      <span>{{ coach.get_status_display }}</span>
+      <form method="post" action="{% url 'academies:coach_access' academy.pk coach.pk %}">{% csrf_token %}
+        {% if coach.status == 'active' %}<button class="link" name="action" value="send">Send the email again</button>
+        <button class="link" name="action" value="pause">Pause access</button>
+        {% else %}<button class="link" name="action" value="send">Give access again</button>{% endif %}
+      </form></li>
+    {% empty %}<li>No coaches yet.</li>{% endfor %}
+  </ul>
+  <h2>Add a coach</h2>
+  <p>They get an email with a link to choose their own password. A coach sees only their own groups.</p>
+  <form class="form" method="post">{% csrf_token %}{% include 'academies/fields.html' %}<button class="button">Add coach and send email</button></form>
+</section>
+{% endblock %}

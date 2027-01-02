@@ -2,3 +2,5 @@
 Django~=5.2.20
 # Reads local settings from the .env file.
 python-dotenv~=1.2
+# Checks and resizes uploaded photos.
+Pillow~=12.0
