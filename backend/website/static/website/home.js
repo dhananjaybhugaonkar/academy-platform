@@ -52,7 +52,9 @@ if (!calm) {
   }
 }
 
-// Reviews move sideways. The list scrolls by itself, and the buttons only help.
+// Reviews move to the next card by themselves. They wait while somebody points at them or reads with the
+// keyboard, and after every move by hand. The pause button stops them.
+const REVIEW_TIME = 5000;
 for (const slider of document.querySelectorAll('[data-slider]')) {
   const list = slider.querySelector('ul');
   const buttons = slider.querySelector('.slider-buttons');
@@ -76,9 +78,31 @@ for (const slider of document.querySelectorAll('[data-slider]')) {
   for (const button of buttons.querySelectorAll('[data-step]')) {
     button.addEventListener('click', () => go(Number(button.dataset.step)));
   }
-  list.addEventListener('scroll', refresh, {passive: true});
+  let lastMove = performance.now();
+  list.addEventListener('scroll', () => {
+    lastMove = performance.now();
+    refresh();
+  }, {passive: true});
   new ResizeObserver(refresh).observe(list);
   refresh();
+  if (calm || list.children.length < 2) continue;
+
+  const pause = slider.querySelector('[data-pause]');
+  let isPaused = false;
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    isPaused = !isPaused;
+    pause.setAttribute('aria-pressed', isPaused);
+    lastMove = performance.now();
+  });
+  setInterval(() => {
+    const isRead = document.hidden || list.matches(':hover, :focus-visible');
+    if (isPaused || isRead || buttons.hidden) lastMove = performance.now();
+    if (performance.now() - lastMove < REVIEW_TIME) return;
+    lastMove = performance.now();
+    const card = list.children[1].offsetLeft - list.children[0].offsetLeft;
+    list.scrollTo({left: isAtEnd() ? 0 : list.scrollLeft + card, behavior: 'smooth'});
+  }, 250);
 }
 
 // Photos open in a big window.

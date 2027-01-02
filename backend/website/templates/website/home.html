@@ -89,20 +89,24 @@
 </section>
 {% endif %}
 
-{% if site.show.reviews and lists.review %}
+{% if site.show.reviews %}{% if lists.review or content.google_url %}
 <section class="band{% cycle tint %}" id="reviews">
   {% include 'website/heading.html' with key='reviews' sign='quote' label='Reviews' title=site.titles.reviews list='review' %}
+  {% if lists.review %}
   <div class="review-slider" data-slider>
     <ul tabindex="0" aria-label="{{ site.titles.reviews }}">
       {% for item in lists.review %}
       <li class="review">{% include 'website/review_card.html' %}</li>
       {% endfor %}
     </ul>
-    <div class="slider-buttons" hidden><button type="button" class="round" data-step="-1" aria-label="Reviews before">{% icon 'chevron-left' %}</button><span class="dots" aria-hidden="true"></span><button type="button" class="round" data-step="1" aria-label="More reviews">{% icon 'chevron-right' %}</button></div>
+    <div class="slider-buttons" hidden><button type="button" class="round" data-step="-1" aria-label="Reviews before">{% icon 'chevron-left' %}</button><span class="dots" aria-hidden="true"></span><button type="button" class="round" data-step="1" aria-label="More reviews">{% icon 'chevron-right' %}</button><button type="button" class="round" data-pause aria-label="Stop the moving reviews" aria-pressed="false" hidden>{% icon 'pause' %}{% icon 'play' %}</button></div>
   </div>
   <p class="under">{{ site.name }} chose these reviews.{% if content.google_url %} <a href="{{ content.google_url }}" rel="noopener noreferrer" target="_blank">Read all reviews on Google</a>{% endif %}</p>
+  {% else %}
+  <p class="on-google"><a class="button" href="{{ content.google_url }}" rel="noopener noreferrer" target="_blank">{% icon 'google' %}Read our reviews on Google</a></p>
+  {% endif %}
 </section>
-{% elif can_edit and site.show.reviews %}{% include 'website/only_you.html' with list='review' text='Parents trust other parents. Add your first review, and it appears here as a card.' button='Add a review' example=example_review %}{% endif %}
+{% endif %}{% if can_edit and not lists.review %}{% include 'website/only_you.html' with list='review' text='Parents trust other parents. Add your first review, and it appears here as a card.' button='Add a review' example=example_review %}{% endif %}{% endif %}
 
 {% if site.show.stories and lists.story %}
 <section class="band{% cycle tint %}" id="stories">

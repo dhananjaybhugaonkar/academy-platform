@@ -50,9 +50,8 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - Then the owner connects a real Zoom account and tries one class with made-up people, then hosting
   decisions. Zoom and Google Meet were only tested with the pretend service so far.
 - The site runs only on the owner's PC, so links in emails do not open for parents yet.
-- `main` holds only ticket 1. Later work is on branches stacked on each other, and the newest,
-  `new-website`, contains all of it and is on GitHub. The owner has not approved merging to `main`
-  yet, so ask first. Start new work on a new branch from the newest one.
+- `main` contains all finished work (merged on 2027-01-02, as the owner asked). Start new work on a new
+  branch from `main`, and ask before merging again.
 
 ## Way of working
 - Implement only the ticket that was asked for, then stop.

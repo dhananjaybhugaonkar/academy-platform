@@ -92,7 +92,9 @@ blockquote::after { content: "\00a0\201D"; }
 figcaption { display: flex; flex-direction: column; }
 figcaption span { color: var(--quiet); font-size: 14px; }
 .slider-buttons { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 26px; }
-.slider-buttons[hidden] { display: none; }
+.slider-buttons[hidden], [data-pause][hidden] { display: none; }
+[data-pause][aria-pressed="false"] .icon:last-child, [data-pause][aria-pressed="true"] .icon:first-child { display: none; }
+.on-google { margin: 0; text-align: center; }
 .dots { display: flex; gap: 8px; }
 .dots i { width: 10px; height: 10px; border-radius: 5px; background: var(--line); transition: width .2s; }
 .dots .now { width: 28px; background: var(--main); }

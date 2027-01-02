@@ -142,6 +142,21 @@ class PublicPageTests(WebsiteTestCase):
         self.assertNotContains(self.client.get('/'), words)
         self.assertContains(self.as_visitor(), 'Made-up words')
 
+    def test_without_reviews_visitors_get_the_link_to_google(self):
+        words, link = 'Read our reviews on Google', 'https://example.com/our-google-page'
+        content = WebsiteContent.objects.create(academy=self.knights)
+        self.assertNotContains(self.client.get('/'), 'id="reviews"')
+        content.google_url = link
+        content.save()
+        self.assertContains(self.client.get('/'), words)
+        self.assertContains(self.client.get('/'), link)
+        self.add('review', title='Refused', text='No permission', has_permission=False)
+        self.assertContains(self.client.get('/'), words)
+        self.add('review', title='Pat Example', text='Made-up words', stars=5)
+        response = self.client.get('/')
+        self.assertNotContains(response, words)
+        self.assertContains(response, 'data-pause')
+
     def test_words_cannot_add_code(self):
         code = '<script>alert(1)</script>'
         WebsiteContent.objects.create(
