@@ -4,7 +4,7 @@ import re
 from unittest.mock import patch
 
 from django.core import mail
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 
 from .invites import give_access
 from .models import Academy, Membership
@@ -109,7 +109,7 @@ class StartTests(AcademyTestCase):
 
     def test_private_pages_do_not_say_the_records_are_made_up(self):
         self.client.force_login(self.owner)
-        self.assertContains(self.client.get('/'), 'made up')
+        self.assertContains(self.client.get(reverse('pages:sample_parent')), 'made up')
         page = reverse('families:list', args=[self.knights.pk])
         self.assertNotContains(self.client.get(page), 'made up')
 
@@ -128,6 +128,57 @@ class StartTests(AcademyTestCase):
                 html = self.client.get(page).content.decode()
                 shown = [url for url in (families, groups, online, coach) if f'"{url}"' in html]
                 self.assertEqual(shown, allowed)
+
+    def test_menu_counts_only_new_things_of_this_academy(self):
+        details = {'parent_name': 'Pat', 'email': 'pat@example.com', 'phone': '555-010000', 'level': 'new', 'preferred_times': 'Any'}
+        for academy, status in ((self.knights, 'new'), (self.knights, 'done'), (self.rooks, 'new'), (self.rooks, 'new')):
+            academy.demo_requests.create(**details, status=status)
+            academy.messages.create(name='Vera', email='vera@example.com', text='Hello', is_answered=status == 'done')
+        for user, academy, new in ((self.owner, self.knights, {1}), (self.other_owner, self.rooks, {2}), (self.coach.user, self.knights, set())):
+            self.client.force_login(user)
+            menu = self.client.get(reverse('academies:detail', args=[academy.pk])).context['menu']
+            self.assertEqual({card['new'] for card in menu if card['new']}, new)
+
+
+class NewAcademyTests(AcademyTestCase):
+    url = reverse_lazy('academies:new')
+    values = {
+        'name': 'Bishop Club', 'slug': 'bishops', 'owner_name': 'Bo Example', 'owner_email': 'Bo@Example.com',
+        'time_zone': 'Asia/Kolkata', 'with_courses': 'on',
+    }
+
+    def test_only_the_people_who_run_the_platform_can_add_an_academy(self):
+        self.assert_not_found([self.owner, self.admin, *self.blocked_people()], [str(self.url)])
+        self.assert_sign_in_needed([str(self.url)])
+        self.assertEqual(Academy.objects.count(), 2)
+
+    def test_it_gets_its_own_website_courses_and_owner(self):
+        self.client.force_login(User.objects.create_superuser('staff@example.com', 'x'))
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertRedirects(self.client.post(self.url, self.values), reverse('academies:list'))
+        academy = Academy.objects.get(slug='bishops')
+        owner = academy.memberships.get()
+        self.assertEqual((owner.user.email, owner.role, owner.status), ('bo@example.com', Role.OWNER, Status.ACTIVE))
+        self.assertFalse(owner.user.is_staff)
+        self.assertEqual(mail.outbox[0].to, ['bo@example.com'])
+        self.assertEqual(academy.courses.count(), 5)
+        response = self.client.get('/academy/bishops/')
+        self.assertContains(response, 'Bishop Club teaches chess')
+        self.assertNotContains(response, 'Knight School')
+
+    def test_wrong_details_are_refused(self):
+        self.client.force_login(User.objects.create_superuser('staff@example.com', 'x'))
+        for name, value in (('slug', 'KNIGHTS'), ('slug', ''), ('slug', 'two words'), ('time_zone', ''), ('owner_email', 'bo')):
+            with self.subTest(name=name, value=value):
+                response = self.client.post(self.url, {**self.values, name: value})
+                self.assertEqual(set(response.context['form'].errors), {name})
+        self.assertEqual((Academy.objects.count(), mail.outbox), (2, []))
+
+    def test_nothing_is_saved_when_a_step_fails(self):
+        self.client.force_login(User.objects.create_superuser('staff@example.com', 'x'))
+        with patch('academies.views.add_starter_texts', side_effect=OSError), self.assertRaises(OSError):
+            self.client.post(self.url, self.values)
+        self.assertEqual((Academy.objects.count(), User.objects.filter(email='bo@example.com').count(), mail.outbox), (2, 0, []))
 
 
 class GiveAccessTests(AcademyTestCase):

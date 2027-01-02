@@ -1,11 +1,12 @@
 {# A page with one form. Used for adding and changing most things. #}
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{{ back_url }}">Back</a></p>
+  <a class="back" href="{{ back_url }}">{% icon 'chevron-left' %}Back</a>
   <h1>{{ title }}</h1>
   {% include 'academies/messages.html' %}
   {% if intro %}<p>{{ intro }}</p>{% endif %}

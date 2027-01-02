@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}{{ coach.user.get_full_name|default:'Coach' }}{% endblock %}
 
 {% block content %}
 <section class="page">
-  {% if not is_me %}<p><a href="{% url 'academies:coaches' academy.pk %}">Back to all coaches</a></p>{% endif %}
+  {% if not is_me %}<a class="back" href="{% url 'academies:coaches' academy.pk %}">{% icon 'chevron-left' %}All coaches</a>{% endif %}
   <div class="person">
     {% if profile.photo %}<img class="portrait" src="{{ profile.photo.url }}" alt="Photo of {{ coach.user.get_full_name }}">
     {% else %}<span class="portrait initial" aria-hidden="true">{{ coach.user.get_full_name|default:coach.user.email|first|upper }}</span>{% endif %}

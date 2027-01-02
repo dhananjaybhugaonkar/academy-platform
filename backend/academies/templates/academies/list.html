@@ -13,5 +13,6 @@
     <li>You are not an active member of any academy yet.</li>
     {% endfor %}
   </ul>
+  {% if user.is_staff %}<a class="button" href="{% url 'academies:new' %}">Add an academy</a>{% endif %}
 </section>
 {% endblock %}

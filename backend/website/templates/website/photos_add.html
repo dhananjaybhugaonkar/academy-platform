@@ -1,0 +1,20 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Add photos{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/editor.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page">
+  <a class="back" href="{% url 'website:items' academy.pk 'photo' %}">{% icon 'chevron-left' %}Photos</a>
+  <h1>Add photos</h1>
+  <p>Choose photos from your computer or phone. We make smaller copies without hidden details, such as the place where a phone took the photo.</p>
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="{{ form.photos.id_for_label }}">{{ form.photos.label|capfirst }}</label>
+    {{ form.photos.errors }}{{ form.photos }}<small>{{ form.photos.help_text }}</small>
+    {{ form.has_permission.errors }}<label class="tick big">{{ form.has_permission }}<span>{{ form.has_permission.label }}</span></label>
+    <button class="button">Add these photos</button>
+  </form>
+</section>
+{% endblock %}

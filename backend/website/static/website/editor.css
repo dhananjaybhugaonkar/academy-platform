@@ -1,0 +1,64 @@
+/* The website editor. Shared things are in pages/style.css. */
+.title-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+.title-line h1 { margin: 0; }
+.form-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 0; }
+.form-buttons button { margin: 0; }
+.start-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 28px; padding: 24px 28px; border: 2px dashed var(--accent); border-radius: var(--round); }
+.start-box p { flex: 1 1 320px; margin: 0; }
+.wide { padding-inline: max(20px, calc((100% - 1400px) / 2)); }
+.now { width: auto; max-width: 180px; max-height: 130px; margin-bottom: 10px; border-radius: 12px; }
+
+/* The form next to the preview of the real page */
+.editor { display: flex; align-items: flex-start; gap: 48px; }
+.editor .form { flex: 1 1 400px; }
+.preview { position: sticky; top: 92px; flex: 1.5 1 560px; border: 1px solid var(--line); border-radius: var(--round); background: var(--soft); box-shadow: var(--shadow); overflow: hidden; }
+.preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.preview-bar span { display: flex; gap: 8px; }
+.preview-bar button { margin: 0; }
+.preview-bar [aria-pressed=true] { border-color: var(--main); background: var(--tint); }
+.preview-window { height: min(66vh, 640px); overflow: hidden; }
+.preview iframe { display: block; margin: 0 auto; border: 0; background: #fff; transform-origin: 0 0; }
+.pairs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+.pairs span { flex-basis: 100%; font-weight: 600; }
+.pairs button { display: flex; width: 64px; height: 36px; margin: 0; padding: 0; border: 2px solid #fff; border-radius: 10px; outline: 1px solid var(--line); overflow: hidden; cursor: pointer; }
+.pairs button:hover { outline: 2px solid var(--ink); }
+.pairs i { flex: 1; }
+
+/* Choosing a small picture for a card */
+.pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.form .pictures label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 12px 6px; border: 2px solid var(--line); border-radius: 12px; font-size: 13px; text-align: center; cursor: pointer; }
+.pictures .icon { width: 26px; height: 26px; color: var(--main); }
+.pictures input { position: absolute; opacity: 0; }
+.pictures label:hover { background: var(--soft); }
+.pictures label:has(:checked) { border-color: var(--accent); background: var(--glow); }
+.pictures label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.form .tick.big { display: flex; align-items: flex-start; gap: 12px; margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: var(--soft); font-weight: 600; }
+.form .tick.big input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; }
+.form .now + input + .tick input, .form .tick input { margin-right: 8px; }
+.delete { margin-top: 32px; }
+.delete .link { display: inline-flex; align-items: center; gap: 8px; color: var(--bad); }
+
+/* The list of reviews, photos and so on */
+.item-list li { display: flex; align-items: center; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); scroll-margin-top: 110px; }
+.item-list img { flex: 0 0 84px; width: 84px; height: 72px; border-radius: 12px; object-fit: cover; }
+.item-list .bubble { flex: none; margin: 0 14px; }
+.item-list div { flex: 1; overflow-wrap: anywhere; }
+.item-list div a { font-weight: 700; }
+.item-list p { margin: 4px 0 0; color: var(--quiet); font-size: 15px; }
+.item-list .state { display: inline-flex; align-items: center; gap: 8px; color: var(--quiet); font-size: 14px; white-space: nowrap; }
+.item-list form { display: flex; gap: 6px; }
+.item-list .off img, .item-list .off .bubble { opacity: .4; }
+.message-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 22px 0; border-top: 1px solid var(--line); }
+.message-list p { flex: 1 1 100%; margin: 0; overflow-wrap: anywhere; }
+.message-list .words { white-space: pre-line; }
+.message-list .off { opacity: .65; }
+
+@media (max-width: 900px) {
+  .editor { flex-direction: column; gap: 32px; }
+  .preview { position: static; flex: none; width: 100%; }
+  .preview-window { height: 420px; }
+}
+@media (max-width: 640px) {
+  .item-list li { flex-wrap: wrap; gap: 10px 16px; }
+  .item-list div { flex: 1 1 55%; }
+}

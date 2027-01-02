@@ -1,20 +1,21 @@
+import re
+
+from django.conf import settings
 from django.contrib.staticfiles import finders
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from .sample_data import ACADEMY, CLASSES, COACHES, OWNER, PARENT, STUDENTS
-from .views import PUZZLE, board_squares, find_student, hours_and_minutes, rating_chart
+from .sample_data import ACADEMY, CLASSES, OWNER, PARENT, STUDENTS
+from .testing import missing_files, names_in
+from .views import find_student, hours_and_minutes, rating_chart
 
-SAMPLE_NOTICE = 'coaches, students, contact details and numbers are made up'
+SAMPLE_NOTICE = 'The people and numbers on it are made up.'
 
 
 class PageTests(TestCase):
-    def test_home_page_shows_the_academy_owner_and_coaches(self):
-        response = self.client.get('/')
-        for text in (ACADEMY['name'], 'About the academy', OWNER['name'], SAMPLE_NOTICE):
-            self.assertContains(response, text)
-        for coach in COACHES:
-            self.assertContains(response, coach['name'])
+    def test_every_file_on_the_sample_pages_exists(self):
+        for page in ('sample_dashboard', 'sample_parent'):
+            self.assertEqual(missing_files(self.client.get(reverse(f'pages:{page}'))), [])
 
     def test_dashboard_links_to_every_student(self):
         response = self.client.get(reverse('pages:sample_dashboard'))
@@ -46,7 +47,7 @@ class PageTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
-class SampleDataTests(TestCase):
+class SampleDataTests(SimpleTestCase):
     """Catches typing mistakes when someone edits sample_data.py."""
 
     def test_numbers_make_sense(self):
@@ -66,10 +67,7 @@ class SampleDataTests(TestCase):
         self.assertEqual(chess_com[0]['rating'], child['chess_com']['rapid'])
 
     def test_every_picture_file_exists(self):
-        people = [OWNER, *COACHES, *STUDENTS]
-        pictures = [ACADEMY['logo'], ACADEMY['photo']]
-        pictures += [person['photo'] for person in people if 'photo' in person]
-        for picture in pictures:
+        for picture in (ACADEMY['logo'], ACADEMY['photo'], OWNER['photo']):
             with self.subTest(picture=picture):
                 self.assertIsNotNone(finders.find(picture))
 
@@ -78,15 +76,33 @@ class SampleDataTests(TestCase):
             self.assertIn('.', student['chess_com']['username'])
 
 
-class DrawingTests(TestCase):
+class AddOnTests(SimpleTestCase):
+    """Add-ons of a browser can put their own style on every page, and it changes parts with the same name."""
+
+    # The names in the well-known ready-made on/off switch that many add-ons use.
+    TAKEN = {'switch', 'slider'}
+
+    def test_no_part_of_a_page_has_the_name_of_an_add_on_part(self):
+        for file in settings.BASE_DIR.glob('*/templates/**/*.html'):
+            with self.subTest(file=file.name):
+                names = ' '.join(re.findall(r'class="([^"]*)"', file.read_text('utf-8'))).split()
+                self.assertEqual(self.TAKEN.intersection(names), set())
+        for file in settings.BASE_DIR.glob('*/static/**/*.css'):
+            with self.subTest(file=file.name):
+                names = re.findall(r'\.([a-z][\w-]*)', file.read_text('utf-8'))
+                self.assertEqual(self.TAKEN.intersection(names), set())
+
+
+class DrawingTests(SimpleTestCase):
+    def test_every_icon_in_the_templates_exists(self):
+        for template in settings.BASE_DIR.glob('*/templates/**/*.html'):
+            for name in re.findall(r"{% icon '([^']+)' %}", template.read_text('utf-8')):
+                with self.subTest(template=template.name, name=name):
+                    self.assertIn(name, names_in('pages/icons.svg'))
+
     def test_minutes_become_hours(self):
         self.assertEqual(hours_and_minutes(200), '3 h 20 min')
         self.assertEqual(hours_and_minutes(420), '7 h')
-
-    def test_board_has_64_squares_and_a_light_bottom_right_corner(self):
-        squares = board_squares(PUZZLE)
-        self.assertEqual(len(squares), 64)
-        self.assertFalse(squares[-1]['dark'])
 
     def test_chart_rises_with_the_rating_and_handles_no_change(self):
         first, last = rating_chart([100, 200])

@@ -27,6 +27,7 @@ urlpatterns = [
     path('academies/<int:academy_pk>/', include('classes.urls')),
     path('', include('coaches.urls')),
     path('chess-board/', include('chessboard.urls')),
+    path('chess-history/', include('chesshistory.urls')),
     path('', include('meetings.urls')),
     path('', include('demos.urls')),
     path('', include('courses.urls')),

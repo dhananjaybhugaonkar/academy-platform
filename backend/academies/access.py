@@ -1,8 +1,9 @@
-"""One place that decides who may open a private academy page."""
+"""One place that finds the academy of a page, and decides who may open a private page."""
 
 from functools import wraps
 from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -32,9 +33,25 @@ def academy_page(roles):
             academy = get_object_or_404(
                 Academy.objects.with_role(request.user, roles), pk=academy_pk
             )
+            request.academy = academy  # The top bar shows this academy's name and colors.
             with timezone.override(ZoneInfo(academy.time_zone)):
                 return view(request, academy, *args, **kwargs)
 
         return wrapper
 
     return decorator
+
+
+def visit_academy(request, slug):
+    """Finds the academy of a public page. Anyone may open those.
+
+    Pages that all academies share, such as the chess board, then keep showing the academy
+    whose website the visitor came from.
+    """
+    academy = get_object_or_404(Academy, slug=slug)
+    request.academy = academy
+    if slug == settings.MAIN_ACADEMY:
+        request.session.pop('site', None)
+    elif request.session.get('site') != slug:
+        request.session['site'] = slug
+    return academy

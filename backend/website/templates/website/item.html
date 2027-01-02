@@ -1,0 +1,26 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}{% if item.pk %}Change{% else %}Add{% endif %} a {{ kind.one }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/editor.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page">
+  <a class="back" href="{% url 'website:items' academy.pk key %}">{% icon 'chevron-left' %}{{ kind.name }}</a>
+  <h1>{% if item.pk %}Change this {{ kind.one }}{% else %}Add a {{ kind.one }}{% endif %}</h1>
+  {% include 'academies/messages.html' %}
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+    {% if field.widget_type == 'checkbox' %}{{ field.errors }}<label class="tick big">{{ field }}<span>{{ field.label|capfirst }}</span></label>
+    {% elif field.use_fieldset %}<fieldset><legend>{{ field.label|capfirst }}</legend>{{ field.errors }}{{ field }}</fieldset>
+    {% else %}<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if not field.field.required %} (optional){% endif %}</label>{{ field.errors }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% endif %}
+    {% endfor %}
+    <p class="form-buttons"><button class="button">Save</button>{% if not item.pk %}<button class="quiet" name="next" value="another">Save and add another</button>{% endif %}</p>
+  </form>
+  {% if item.pk %}
+  <form class="delete" method="post" action="{% url 'website:item_delete' academy.pk key item.pk %}" data-ask="Delete this {{ kind.one }}? You cannot bring it back.">{% csrf_token %}<button class="link">{% icon 'trash-2' %}Delete this {{ kind.one }}</button></form>
+  {% endif %}
+</section>
+{% endblock %}

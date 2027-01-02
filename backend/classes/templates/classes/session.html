@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}Class{% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{% url 'classes:group' academy.pk session.group_id %}">Back to {{ session.group.name }}</a></p>
+  <a class="back" href="{% url 'classes:group' academy.pk session.group_id %}">{% icon 'chevron-left' %}{{ session.group.name }}</a>
   <h1>{{ session.starts_at|date:'D, M j, g:i A' }}</h1>
   {% include 'academies/messages.html' %}
   {% if not session.has_ended %}

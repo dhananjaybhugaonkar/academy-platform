@@ -1,0 +1,25 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block script %}<script type="module" src="{% static 'chesshistory/journey.js' %}"></script>{% endblock %}
+
+{% block story %}
+<div class="journey" id="journey">
+  <div class="map" style="aspect-ratio: {{ width }} / {{ height }}">
+    <svg viewBox="0 0 {{ width }} {{ height }}" aria-hidden="true"><use class="land" href="{% static 'chesshistory/map.svg' %}#land"/>{% for stop in stops %}{% if stop.way %}<path class="way" data-way="{{ forloop.counter0 }}" pathLength="1" d="{{ stop.way }}"/>{% endif %}{% endfor %}</svg>
+    {% for stop in stops %}<button type="button" class="stop" style="left: {{ stop.left|stringformat:'.2f' }}%; top: {{ stop.top|stringformat:'.2f' }}%" data-stop="{{ forloop.counter0 }}" data-name="{{ stop.where }}" aria-label="{{ stop.where }}, {{ stop.when }}">{{ forloop.counter }}</button>{% endfor %}
+  </div>
+  <div class="journey-words">
+    <ol id="stops" aria-live="polite">
+      {% for stop in stops %}<li data-text="{{ forloop.counter0 }}"><p class="pill">{{ stop.when }}</p><h2>{{ stop.where }}</h2><h3>{{ stop.title }}</h3><p>{{ stop.text }}</p></li>{% endfor %}
+    </ol>
+    <div class="journey-buttons" id="buttons" hidden>
+      <button type="button" class="round" id="before" aria-label="Stop before">{% icon 'chevron-left' %}</button>
+      <button type="button" class="button small" id="ride">{% icon 'play' %}<span>Travel</span></button>
+      <button type="button" class="round" id="after" aria-label="Next stop">{% icon 'chevron-right' %}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block credits %}The map is made with free data of <a href="https://www.naturalearthdata.com/" rel="noopener noreferrer">Natural Earth</a>.{% endblock %}

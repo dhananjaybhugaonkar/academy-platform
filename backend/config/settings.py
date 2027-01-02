@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'classes',
     'coaches',
     'chessboard',
+    'chesshistory',
     'pages',
 ]
 
@@ -85,7 +86,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'pages.context_processors.site_info',
+                'website.context_processors.site_info',
             ],
         },
     },
@@ -111,7 +112,11 @@ AUTH_USER_MODEL = 'accounts.User'
 # Where people sign in, and where they go afterwards.
 LOGIN_URL = 'accounts:sign_in'
 LOGIN_REDIRECT_URL = 'academies:start'
-LOGOUT_REDIRECT_URL = 'pages:home'
+LOGOUT_REDIRECT_URL = 'website:home'
+
+# The "web name" of the academy whose website opens at the address without anything after it.
+# Every other academy has its own website at /academy/its-web-name/.
+MAIN_ACADEMY = os.environ.get('MAIN_ACADEMY', 'chess-hacks').strip()
 
 
 # Email. The address and password come from .env, never from this file.
@@ -175,6 +180,7 @@ mimetypes.add_type('text/javascript', '.js')
 # Photos uploaded in the website editor. Never committed.
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+TEST_RUNNER = 'config.testing.Runner'  # Tests get their own empty photo folder.
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

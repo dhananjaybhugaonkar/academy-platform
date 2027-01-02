@@ -1,0 +1,7 @@
+{# The academy's email, phone and address, each with its picture. #}
+{% load look %}<ul class="contact-lines">
+  {% if site_info.content.phone %}<li><a href="{{ site_info.phone_url }}">{% icon 'phone' %}{{ site_info.content.phone }}</a></li>{% endif %}
+  {% if site_info.content.whatsapp %}<li class="brand-icon"><a href="{{ site_info.whatsapp_url }}" rel="noopener noreferrer" target="_blank">{% icon 'whatsapp' %}{{ site_info.content.whatsapp }}</a></li>{% endif %}
+  {% if site_info.content.email %}<li><a href="mailto:{{ site_info.content.email }}">{% icon 'mail' %}{{ site_info.content.email }}</a></li>{% endif %}
+  {% if site_info.content.address %}<li><span>{% icon 'map-pin' %}{{ site_info.content.address }}</span></li>{% endif %}
+</ul>

@@ -1,17 +1,16 @@
 {% extends 'pages/base.html' %}
+{% load static look %}
 
 {% block title %}Courses and fees{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">{% endblock %}
 
 {% block content %}
-<section class="page">
+<section class="band page-head">
   <h1>Courses and fees</h1>
-  <p>Not sure which one fits your child? Book a free demo class and we will help you choose.</p>
-  <ul class="classes courses">
-    {% for course in courses %}
-    <li><h2><a href="{% url 'courses:public_detail' academy.slug course.slug %}">{{ course.name }}</a></h2>
-      <p>{{ course.summary }}</p><strong>{{ course.fee_text }}</strong></li>
-    {% empty %}<li>Our courses will appear here soon.</li>{% endfor %}
-  </ul>
-  <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class</a>
+  <p>Not sure which one fits your child? Book a free demo class, and we will help you choose.</p>
+</section>
+<section class="band tinted">
+  {% include 'courses/cards.html' %}
+  <p class="under"><a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class{% icon 'arrow-right' %}</a></p>
 </section>
 {% endblock %}

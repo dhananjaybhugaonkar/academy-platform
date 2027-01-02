@@ -1,0 +1,21 @@
+{# The chess part of the home page: the puzzle of the day, and links to the other tools. #}
+{% load static look %}
+<div class="daily" id="daily" data-puzzles="{% static 'chessboard/puzzles.json' %}">
+  <div class="daily-words">
+    <p class="pill">{% icon 'puzzle' %}Puzzle of the day</p>
+    <h2 data-word="title-chess">{{ title }}</h2>
+    <p class="daily-says" id="daily-says" role="status">A new puzzle waits here every day.</p>
+    <p class="daily-buttons">
+      <button type="button" class="button" id="daily-hint" disabled>{% icon 'lightbulb' %}Hint</button>
+      <a class="quiet" href="{% url 'chessboard:tactics' %}">More puzzles{% icon 'arrow-right' %}</a>
+    </p>
+    <ul class="daily-links">
+      <li><a href="{% url 'chessboard:play' %}">{% icon 'bot' %}<span><strong>Play the computer</strong>It finds your level</span></a></li>
+      <li><a href="{% url 'chessboard:learn' %}">{% icon 'star' %}<span><strong>Learn the pieces</strong>Collect the stars</span></a></li>
+      <li><a href="{% url 'chessboard:analysis' %}">{% icon 'search' %}<span><strong>Board analysis</strong>Find your mistakes</span></a></li>
+      <li><a href="{% url 'chessboard:hub' %}">{% icon 'grid-3x3' %}<span><strong>All chess tools</strong>Clock, editor and more</span></a></li>
+    </ul>
+  </div>
+  <div id="daily-board" role="group" aria-label="Chess board with the puzzle of the day"></div>
+</div>
+<script type="module" src="{% static 'chessboard/daily.js' %}"></script>

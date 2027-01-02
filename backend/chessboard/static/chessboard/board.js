@@ -9,7 +9,7 @@ const ARROW_KEYS = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], Arr
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Turns the first part of a FEN into {e1: 'wk', e8: 'bk', ...}. */
-function readPieces(fen) {
+export function readPieces(fen) {
   const pieces = {};
   fen.split(' ')[0].split('/').forEach((row, down) => {
     let right = 0;
@@ -27,10 +27,16 @@ function readPieces(fen) {
 }
 
 export class Board {
-  /** Without onMove the board is only a picture. */
-  constructor(box, onMove = null) {
-    this.box = box;
-    this.onMove = onMove;
+  /**
+   * Without onMove the board is only a picture. onPress(square) hears every click first, and
+   * can keep it by returning true. onLeave(square) hears that a piece was dragged off the board.
+   */
+  constructor(box, onMove = null, {onPress = null, onLeave = null} = {}) {
+    Object.assign(this, {box, onMove, onPress, onLeave});
+    this.free = false; // True when every piece may go to every square, to set up a position.
+    this.pen = null; // The color to draw with, or null to move pieces.
+    this.keepDrawings = false; // Usually a click on the board removes the arrows.
+    this.marks = {}; // Extra colors and signs from the page, such as {e4: 'green'}.
     this.side = 'w'; // Who sits at the bottom of the board.
     this.pieces = {};
     this.legal = {}; // The allowed moves, such as {e2: ['e3', 'e4']}.
@@ -79,6 +85,17 @@ export class Board {
     this.drawArrows();
   }
 
+  setMarks(marks) {
+    this.marks = marks;
+    this.draw();
+  }
+
+  /** On a phone many buttons are below the board. This goes back up to it. */
+  comeIntoView() {
+    const bar = document.querySelector('.top')?.offsetHeight ?? 0; // It covers the top of the page.
+    if (this.box.getBoundingClientRect().top < bar) this.box.parentElement.scrollIntoView();
+  }
+
   // ------------------------------------------------------------------------- Drawing
 
   /** The name of the square at a place, counted from the top left corner. */
@@ -104,11 +121,11 @@ export class Board {
         check: this.check === name,
         hint: this.hint === name,
         selected: this.selected === name,
-        target: this.allows(this.selected, name),
+        target: !this.free && this.allows(this.selected, name),
         taken: Boolean(piece),
-        movable: name in this.legal,
+        movable: this.canMove(name),
       };
-      square.className = ['square', ...Object.keys(states).filter((state) => states[state])].join(' ');
+      square.className = ['square', this.marks[name] ?? '', ...Object.keys(states).filter((state) => states[state])].join(' ');
       square.firstChild.className = piece ? `piece ${piece}` : '';
       square.dataset.name = name;
       // The letters and numbers at the edge of the board.
@@ -144,9 +161,8 @@ export class Board {
 
   drawArrows() {
     const middle = (name) => [(this.placeOf(name) % 8) + 0.5, Math.floor(this.placeOf(name) / 8) + 0.5];
-    const shapes = [...this.arrows.map((arrow) => ({...arrow, engine: true})), ...this.drawn];
     this.drawing.replaceChildren(
-      ...shapes.map(({from, to, engine}) => {
+      ...[...this.arrows, ...this.drawn].map(({from, to, color = 'engine'}) => {
         const shape = document.createElementNS(SVG, from === to ? 'circle' : 'polygon');
         const [x, y] = middle(from);
         if (from === to) {
@@ -154,7 +170,7 @@ export class Board {
         } else {
           shape.setAttribute('points', arrowPoints(x, y, ...middle(to)));
         }
-        if (engine) shape.setAttribute('class', 'engine');
+        shape.setAttribute('class', color);
         return shape;
       }),
     );
@@ -163,7 +179,12 @@ export class Board {
   // ------------------------------------------------------------------------- Moving pieces
 
   allows(from, to) {
+    if (this.free) return Boolean(to && from !== to && this.pieces[from]);
     return Boolean(from && this.legal[from]?.includes(to));
+  }
+
+  canMove(name) {
+    return name in (this.free ? this.pieces : this.legal);
   }
 
   select(name) {
@@ -174,11 +195,11 @@ export class Board {
   /** One click or key press on a square. */
   choose(name) {
     if (this.allows(this.selected, name)) this.play(this.selected, name);
-    else this.select(name !== this.selected && name in this.legal ? name : null);
+    else this.select(name !== this.selected && this.canMove(name) ? name : null);
   }
 
   play(from, to) {
-    if (this.pieces[from][1] === 'p' && '18'.includes(to[1])) {
+    if (!this.free && this.pieces[from][1] === 'p' && '18'.includes(to[1])) {
       this.askPiece(from, to);
     } else {
       this.select(null);
@@ -233,7 +254,9 @@ export class Board {
     // The Enter key and screen readers "click" without a mouse. Then the click count is 0.
     on('click', (event) => {
       const {name} = event.target.closest('button')?.dataset ?? {};
-      if (!event.detail && name) this.choose(name);
+      if (event.detail || !name) return;
+      if (this.pen) this.toggleDrawing(name, name);
+      else if (!this.onPress?.(name)) this.choose(name);
     });
     // A mouse click does not move the keyboard to a square, so the arrow keys keep
     // stepping through the moves of the game.
@@ -259,19 +282,19 @@ export class Board {
     const name = this.squareUnder(event);
     if (!name) return;
     if (!this.box.contains(document.activeElement)) document.activeElement?.blur();
-    if (event.button === 2) {
+    if (event.button === 2 || (event.button === 0 && this.pen)) {
       this.line = name;
       this.box.setPointerCapture(event.pointerId);
       return;
     }
-    if (event.button !== 0) return;
-    this.drawn = [];
+    if (event.button !== 0 || this.onPress?.(name)) return;
+    if (!this.keepDrawings) this.drawn = [];
     if (this.allows(this.selected, name)) {
       this.play(this.selected, name);
       return;
     }
     const again = this.selected === name;
-    this.select(name in this.legal ? name : null);
+    this.select(this.canMove(name) ? name : null);
     if (this.selected) {
       this.drag = {name, again, x: event.clientX, y: event.clientY, moving: false};
       this.box.setPointerCapture(event.pointerId);
@@ -305,6 +328,8 @@ export class Board {
     } else if (drag?.moving && this.allows(drag.name, name)) {
       this.dropped = name; // It is already there, so it does not need to slide.
       this.play(drag.name, name);
+    } else if (drag?.moving && !name) {
+      this.onLeave?.(drag.name);
     } else if (drag?.again && !drag.moving) {
       this.select(null);
     }
@@ -320,8 +345,10 @@ export class Board {
   }
 
   toggleDrawing(from, to) {
-    const others = this.drawn.filter((item) => item.from !== from || item.to !== to);
-    this.drawn = others.length < this.drawn.length ? others : [...this.drawn, {from, to}];
+    const color = this.pen ?? 'green';
+    const known = this.drawn.find((item) => item.from === from && item.to === to);
+    this.drawn = this.drawn.filter((item) => item !== known);
+    if (known?.color !== color) this.drawn.push({from, to, color}); // Another color replaces it.
     this.drawArrows();
   }
 

@@ -1,29 +1,41 @@
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from academies.access import MANAGERS, academy_page
-from academies.models import Academy
+from academies.access import MANAGERS, academy_page, visit_academy
+from website.site import Site
 
 from .forms import CourseForm
 from .models import Course
 
 
+def visit_courses(request, slug):
+    """The website of this academy, if it shows courses to visitors."""
+    site = Site(visit_academy(request, slug))
+    if not site.show['courses']:
+        raise Http404
+    return site
+
+
 def public_list(request, slug):
     """Public page: every course the academy chose to show."""
-    academy = get_object_or_404(Academy, slug=slug)
-    courses = academy.courses.filter(is_published=True)
-    return render(request, 'courses/public_list.html', {'academy': academy, 'courses': courses})
+    site = visit_courses(request, slug)
+    return render(
+        request, 'courses/public_list.html', {'academy': site.academy, 'courses': site.courses}
+    )
 
 
 def public_detail(request, slug, course_slug):
-    course = get_object_or_404(
-        Course.objects.select_related('academy'),
-        academy__slug=slug,
-        slug=course_slug,
-        is_published=True,
-    )
-    return render(request, 'courses/public_detail.html', {'academy': course.academy, 'course': course})
+    site = visit_courses(request, slug)
+    for course, piece in site.courses:
+        if course.slug == course_slug:
+            return render(
+                request,
+                'courses/public_detail.html',
+                {'academy': site.academy, 'course': course, 'piece': piece},
+            )
+    raise Http404
 
 
 @academy_page(MANAGERS)

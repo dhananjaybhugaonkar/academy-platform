@@ -1,0 +1,25 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Messages{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/editor.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page">
+  <a class="back" href="{% url 'academies:detail' academy.pk %}">{% icon 'chevron-left' %}{{ academy.name }}</a>
+  <h1>Messages from visitors</h1>
+  {% include 'academies/messages.html' %}
+  <p>People wrote these on your contact page. Delete a message when you no longer need it, because it holds private contact details.</p>
+  <ul class="message-list">
+    {% for message in people %}
+    <li{% if message.is_answered %} class="off"{% endif %}>
+      <p><strong>{{ message.name }}</strong><small>{{ message.created_at|date:'M j, Y, g:i A' }}{% if message.is_answered %}, answered{% endif %}</small></p>
+      <p class="words">{{ message.text }}</p>
+      <p><a href="mailto:{{ message.email }}">{{ message.email }}</a>{% if message.phone %} &nbsp; <a href="tel:{{ message.phone|cut:' ' }}">{{ message.phone }}</a>{% endif %}</p>
+      <form method="post" action="{% url 'website:message' academy.pk message.pk %}">{% csrf_token %}<button class="quiet small">{% if message.is_answered %}Not answered yet{% else %}{% icon 'check' %}I answered it{% endif %}</button></form>
+      <form method="post" action="{% url 'website:message' academy.pk message.pk %}" data-ask="Delete this message? You cannot bring it back.">{% csrf_token %}<button class="link" name="action" value="delete">Delete</button></form>
+    </li>
+    {% empty %}<li>No messages yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

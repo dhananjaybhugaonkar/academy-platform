@@ -1,0 +1,38 @@
+{% extends 'chessboard/base.html' %}
+{% load static look %}
+
+{% block title %}Print puzzles{% endblock %}
+{% block heading %}Print puzzles{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/worksheet.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="sheet-desk" id="desk" data-puzzles="{% static 'chessboard/puzzles.json' %}">
+  <form class="panel" id="setup">
+    <label for="name">Title of the sheet</label>
+    <input id="name" maxlength="70" value="{% if site_info.slug %}{{ site_info.name }}: {% endif %}chess puzzles" autocomplete="off">
+    <label for="level">Level</label>
+    <select id="level">{% for value, name in levels %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>
+    <label for="kind">Kind of puzzle</label>
+    <select id="kind"><option value="">All kinds</option>{% for value, name in kinds %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>
+    <label for="count">Puzzles on the sheet</label>
+    <select id="count"><option>4</option><option selected>6</option><option>9</option><option>12</option></select>
+    <label class="on-off"><input type="checkbox" role="switch" id="with-answers" checked>Answers on another page</label>
+    <div class="puzzle-buttons">
+      <button type="button" class="button" id="print">{% icon 'printer' %}Print</button>
+      <button class="quiet" id="new">{% icon 'refresh-cw' %}Other puzzles</button>
+    </div>
+    <p class="status-line" id="status" role="status"></p>
+    <small>In the window that opens, you can also choose "Save as PDF".</small>
+  </form>
+  <div class="sheets">
+    <section class="sheet" aria-labelledby="sheet-name">
+      <header><h2 id="sheet-name"></h2><p>Name: <span></span></p><p>Date: <span></span></p></header>
+      <ol class="sheet-puzzles" id="puzzles"></ol>
+    </section>
+    <section class="sheet answers" id="answers" aria-labelledby="answers-name">
+      <header><h2 id="answers-name">Answers</h2></header>
+      <ol id="answer-list"></ol>
+    </section>
+  </div>
+</div>
+{% endblock %}

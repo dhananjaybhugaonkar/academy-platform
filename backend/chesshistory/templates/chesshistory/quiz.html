@@ -1,0 +1,19 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block script %}{{ questions|json_script:'questions' }}<script type="module" src="{% static 'chesshistory/quiz.js' %}"></script>{% endblock %}
+
+{% block story %}
+<div class="quiz" id="quiz">
+  <p class="quiz-count" id="count">Loading…</p>
+  <div class="quiz-line" aria-hidden="true"><i id="line"></i></div>
+  <h2 id="question" tabindex="-1"></h2>
+  <div class="quiz-answers" id="answers"></div>
+  <p class="word" id="word" role="status" hidden></p>
+  <div class="puzzle-buttons">
+    <button type="button" class="button" id="next" hidden>{% icon 'arrow-right' %}<span>Next question</span></button>
+    <a class="quiet" id="read" href="{% url 'chesshistory:start' %}" hidden>{% icon 'book-open' %}Read the history again</a>
+  </div>
+</div>
+<noscript><p class="saved">The quiz needs JavaScript. Please turn it on in your browser.</p></noscript>
+{% endblock %}

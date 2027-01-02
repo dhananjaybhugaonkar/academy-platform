@@ -3,8 +3,8 @@
 {% block title %}Sign in{% endblock %}
 
 {% block content %}
-<section class="page">
-  <form class="narrow" method="post">
+<section class="page sign-in">
+  <form class="narrow white-box" method="post">
     <h1>{% if as_coach %}Coach sign in{% else %}Sign in{% endif %}</h1>
     <nav class="tabs" aria-label="Who is signing in">
       <a href="{% url 'accounts:sign_in' %}"{% if not as_coach %} aria-current="page"{% endif %}>Parent or student</a>

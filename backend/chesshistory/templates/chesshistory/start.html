@@ -1,0 +1,28 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block heading %}<p class="pill">{% icon 'scroll-text' %}About 1,400 years old</p>{% endblock %}
+
+{% block story %}
+<div class="opening">
+  <div>
+    <h1>{{ chapter.title }}</h1>
+    <p class="lead">Kings have played it, and prisoners too. It is older than most countries, and every child can learn it. Where does this game come from?</p>
+    <p class="hero-buttons"><a class="button" href="{% url 'chesshistory:journey' %}">Start the journey{% icon 'arrow-right' %}</a><a class="quiet" href="{% url 'chesshistory:quiz' %}">{% icon 'circle-question-mark' %}Try the quiz</a></p>
+  </div>
+  <div class="opening-pieces" aria-hidden="true"><i class="piece bk"></i><i class="piece wq"></i><i class="piece bn"></i><i class="piece wr"></i></div>
+</div>
+
+<h2>It began with an army</h2>
+<div class="army-text">
+  <p>Chess began in India, in the sixth or seventh century. The first game was called <b>chaturanga</b>. This old word means "four parts": the four parts of an army. You still see them on every chess board.</p>
+</div>
+<ul class="army">
+  {% for old, new, piece in army %}<li><i class="piece {{ piece }}"></i><span>{{ old }}</span>{% icon 'arrow-down' %}<strong>{{ new }}</strong></li>{% endfor %}
+</ul>
+
+<h2 class="gap">Choose a chapter</h2>
+<ul class="cards">
+  {% for item in chapters %}{% if item.text %}<li><a class="card" href="{% url 'chesshistory:'|add:item.page %}"><span class="bubble">{% icon item.icon %}</span><h3>{{ item.title }}</h3><p>{{ item.text }}</p></a></li>{% endif %}{% endfor %}
+</ul>
+{% endblock %}

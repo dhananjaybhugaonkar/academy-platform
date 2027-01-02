@@ -18,31 +18,40 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - `backend/accounts/`: users, sign in by email. The "Coach" choice opens the coach's own page.
 - `backend/academies/`: academies, memberships and roles, private pages, `setup_academy` command
 - `backend/demos/`: free demo booking and the owner's private request list
-- `backend/website/`: website editor. Once the owner saves it, the home page stops showing samples.
+- `backend/website/`: the public website of each academy and its editor. `parts.py` lists what an owner
+  can change, `site.py` collects it (`site_info` in every template), `starter.py` has the first words.
+  The main academy is at `/` (`MAIN_ACADEMY`), others at `/academy/<web name>/`. Platform staff add an
+  academy at `/academies/new/`.
 - `backend/courses/`: courses and fees. An empty fee shows "Ask us about the fee".
 - `backend/families/`: families, children, and approving a family after payment
 - `backend/classes/`: groups, class times, attendance, homework, and the parent pages
 - `backend/coaches/`: the coach's own page (`coaches:me`) and profile
 - `backend/meetings/`: Zoom and Google Meet. Other apps use only `rooms.py`. Its `testing.py` has
   a pretend Zoom and Google, so tests never go online.
-- `backend/chessboard/`: public pages for tactics and board analysis. Everything happens in the
-  visitor's browser, and our server never hears about games or results. The list of other
-  people's files and their licences is in `static/chessboard/vendor/README.md`.
+- `backend/chessboard/`: public pages: play the computer, tactics, analysis with "Find mistakes", board
+  editor for teaching, lessons, squares, clock, puzzles to print. Everything happens in the visitor's
+  browser, and our server never hears about games or results. The list of other people's files and
+  their licences is in `static/chessboard/vendor/README.md`.
+- `backend/chesshistory/`: history pages. All facts and their sources are in `facts.py`. Check a fact
+  before you change it.
 - `backend/academies/access.py`: `academy_page(roles)` guards private pages. Use it for new ones.
-- `backend/academies/testing.py`: made-up people for permission tests
-- `backend/pages/`: home page and sample coach, student and parent pages. All their words and
-  made-up numbers are in `sample_data.py`; colors and spacing are in `static/pages/style.css`.
-- The site is for Chess Hacks Academy, with the owner's real name, logo and photo. The coaches,
-  students and numbers are made up. The owner's bio and the About text are still placeholders.
-  Do not invent facts about the owner.
-- Look: simple, clutter free and beautiful, on computers and phones.
+- `backend/academies/testing.py`: made-up people for permission tests. `backend/pages/testing.py`: finds
+  missing files on a page, and runs the JavaScript tests in the `js_tests` folders.
+- `backend/pages/`: the frame of every page (`base.html`, `static/pages/style.css`, icons), and sample
+  coach, student and parent pages with the made-up people of `sample_data.py`.
+- The site is for Chess Hacks Academy, with the owner's real name, logo and photo. The first words on
+  it are general, and the owner's bio is empty. Do not invent facts about the owner.
+- Look: simple, clutter free and beautiful, on computers and phones. The owner likes the style of
+  chessbrainz.com. All colors follow from two per academy (`--main` and `--accent`).
 
 ## Current state (2027-01-02)
-- Next step: the owner connects a real Zoom account and tries one class with made-up people, then
-  hosting decisions. Zoom and Google Meet were only tested with the pretend service so far.
+- Next step: the owner opens "My website" and adds reviews and photos from their Google page. Google
+  does not let a program copy them, and only real reviews with permission may be shown.
+- Then the owner connects a real Zoom account and tries one class with made-up people, then hosting
+  decisions. Zoom and Google Meet were only tested with the pretend service so far.
 - The site runs only on the owner's PC, so links in emails do not open for parents yet.
 - `main` holds only ticket 1. Later work is on branches stacked on each other, and the newest,
-  `sample-website-editor`, contains all of it. The owner has not approved merging to `main`
+  `new-website`, contains all of it and is on GitHub. The owner has not approved merging to `main`
   yet, so ask first. Start new work on a new branch from the newest one.
 
 ## Way of working
@@ -56,6 +65,10 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - Django admin shows every academy, so only platform staff may have `is_staff`.
 - The GitHub repository is public: never commit secrets or personal data.
 - Do not claim coaches are FIDE rated until the owner confirms it.
+- Never write a review, number or success story yourself. Keep the permission ticks for people, and the
+  line that says who chose the reviews.
+- Amazon links: keep Amazon's sentence and "(paid link)". Amazon does not accept websites made for
+  children, so the shop speaks to parents. Never copy pictures or prices from Amazon.
 - Zoom's start link opens the class as its host. Only that coach may get it, never a student.
 - Do not add `chessground`, the board code of Lichess: its GPL licence would cover our own code
   too. Stockfish (also GPL) stays a separate program, with the link to its source on the pages.
@@ -82,7 +95,7 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - A. Free demo booking: public form, private request list, assign a coach (done)
 - B. Website editor for academy owners and admins, without code: About text and photos (done)
 - C. Website editor: courses and fees (done; the owner has not chosen the fees yet)
-- D. Website editor: reviews and student success stories. Publish only with permission,
+- D. Website editor: reviews and student success stories (done). Publish only with permission,
   and with a parent's permission for any child's name or photo.
 - E. Email the owner and admins about new demo requests (done; real sending needs a mailbox in `.env`),
   and show coaches their assigned demos (done)
@@ -103,6 +116,15 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - I. Coach sign-in that opens the coach's own page with all their details (done)
 - J. "Chess board" section with "Tactics" and "Board analysis", and a board that looks like the one
   on Lichess (done; puzzle results are not saved for each child yet)
+- K. New home page in the style of chessbrainz.com. Everything is editable, so another academy can use
+  the website without a programmer (done)
+- L. Play against a free computer from every board. It finds the visitor's level (done)
+- M. Board editor for teaching: drag pieces, remove them, show files, ranks, diagonals and the moves of
+  one piece (done)
+- N. More tools: lessons with stars, name the square, clock, puzzles to print, puzzle of the day, and
+  "Find mistakes" in a game (done)
+- O. History of chess pages (done)
+- P. Shop for parents with Amazon links (done; the owner has not given a tracking ID yet)
 
 ### Before real visitors use the site
 - Limit repeated form posts, and decide how long to keep parents' contact details.

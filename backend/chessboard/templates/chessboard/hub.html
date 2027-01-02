@@ -1,21 +1,21 @@
 {% extends 'chessboard/base.html' %}
-{% load static %}
+{% load static look %}
 
 {% block title %}Chess board{% endblock %}
 {% block heading %}Chess board{% endblock %}
 {% block script %}<script type="module" src="{% static 'chessboard/hub.js' %}"></script>{% endblock %}
 
 {% block chess %}
+<p class="lead">Play, practise and learn. Everything here is free, and you do not need an account.</p>
 <ul class="choices">
-  <li><a href="{% url 'chessboard:tactics' %}">
-    <div data-fen="r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR" data-last="g8 f6" aria-hidden="true"></div>
-    <h2>Tactics</h2>
-    <p>Find the best move in puzzles from real games. Choose your level, from easy to hard.</p>
+  {% for tool in tools %}
+  <li><a class="card" href="{% url 'chessboard:'|add:tool.page %}">
+    {% if tool.fen %}<div class="choice-picture" data-fen="{{ tool.fen }}" data-marks="{{ tool.marks }}" aria-hidden="true"></div>{% else %}<div class="choice-picture">{% icon tool.icon %}</div>{% endif %}
+    <div><h2>{{ tool.name }}</h2><p>{{ tool.text }}</p></div>
   </a></li>
-  <li><a href="{% url 'chessboard:analysis' %}">
-    <div data-fen="r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1" data-last="e8 g8" aria-hidden="true"></div>
-    <h2>Board analysis</h2>
-    <p>Play through a game, try other moves, and let the computer show the best ones.</p>
-  </a></li>
+  {% endfor %}
 </ul>
+{% if site_info.show.history %}
+<p class="more-chess">{% icon 'history' %}<span>How old is chess, and who invented it? <a href="{% url 'chesshistory:start' %}">Read the history of chess</a></span></p>
+{% endif %}
 {% endblock %}

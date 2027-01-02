@@ -1,0 +1,26 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block script %}<script type="module" src="{% static 'chesshistory/grains.js' %}"></script>{% endblock %}
+
+{% block story %}
+<div class="desk puzzles wheat" id="desk">
+  <div class="board-place"><div class="grain-board" id="grains" aria-hidden="true"></div></div>
+  <div class="panel">
+    <p>An old story tells of a wise man who showed the game of chess to his king. The king loved it. "Ask for anything you like!" he said.</p>
+    <p>The wise man asked for some wheat: <b>one grain for the first square</b> of the board, two for the second, four for the third, and always twice as many for the next square.</p>
+    <p>The king laughed. So little! Help him to fill the board.</p>
+    <div class="grain-numbers" role="status">
+      <p><span id="square-words">Square 1</span><strong id="on-square">1</strong></p>
+      <p><span>On the board so far</span><strong id="so-far">1</strong></p>
+    </div>
+    <div class="puzzle-buttons">
+      <button type="button" class="button" id="more">{% icon 'plus' %}Next square</button>
+      <button type="button" class="quiet" id="all">{% icon 'play' %}Fill the board</button>
+      <button type="button" class="link" id="again">Start again</button>
+    </div>
+    <p class="word" id="word"></p>
+    <small>Nobody knows if this really happened. But the numbers are true, and every maths teacher loves them.</small>
+  </div>
+</div>
+{% endblock %}

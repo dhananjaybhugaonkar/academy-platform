@@ -1,0 +1,7 @@
+{# One review, as visitors see it. #}
+{% load look %}<figure>
+  {% if item.photo %}<img class="portrait" src="{{ item.photo.url }}" alt="Photo of {{ item.title }}" loading="lazy">{% else %}<span class="portrait initial" aria-hidden="true">{{ item.title|first|upper }}</span>{% endif %}
+  {% if item.stars %}<p class="stars" role="img" aria-label="{{ item.stars }} of 5 stars">{% for star in '12345' %}<span{% if forloop.counter > item.stars %} class="off"{% endif %}>{% icon 'star' %}</span>{% endfor %}</p>{% endif %}
+  <blockquote>{{ item.text|linebreaksbr }}</blockquote>
+  <figcaption><strong>{{ item.title }}</strong>{% if item.subtitle %}<span>{{ item.subtitle }}</span>{% endif %}</figcaption>
+</figure>

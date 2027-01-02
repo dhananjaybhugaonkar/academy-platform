@@ -1,0 +1,33 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block script %}<script type="module" src="{% static 'chesshistory/rules.js' %}"></script>{% endblock %}
+
+{% block story %}
+<div class="desk puzzles then-now" id="desk">
+  <div class="board-place"><div id="board" role="group" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div class="tools old-pieces" role="group" aria-label="Pieces">
+      {% for piece in pieces %}<button type="button" data-kind="{{ piece.kind }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><i class="piece w{{ piece.kind }}"></i>{{ piece.now }}</button>{% endfor %}
+    </div>
+    <div class="tabs when" role="group" aria-label="When">
+      <button type="button" data-when="then" aria-pressed="true">1,000 years ago</button>
+      <button type="button" data-when="today" aria-pressed="false">Today</button>
+    </div>
+    {% for piece in pieces %}
+    <div class="old-rule" data-rule="{{ piece.kind }}"{% if not forloop.first %} hidden{% endif %}>
+      <h2><span data-for="then">{{ piece.old }}</span><span data-for="today" hidden>{{ piece.now }}</span></h2>
+      <p><b data-for="then">{{ piece.then }}</b><b data-for="today" hidden>{{ piece.today }}</b></p>
+      <p>{{ piece.text }}</p>
+    </div>
+    {% endfor %}
+    <p class="best" id="count" role="status"></p>
+    <small>Drag the piece to other squares, and see where it can go.</small>
+  </div>
+</div>
+<h2 class="gap">Two more old rules</h2>
+<ul class="cards two">
+  <li class="card"><span class="bubble">{% icon 'crown' %}</span><h3>A lonely king loses</h3><p>In the old game you also won when you had taken everything except the other king.</p></li>
+  <li class="card"><span class="bubble">{% icon 'pause' %}</span><h3>No move left</h3><p>When the other side had no possible move, you won. Today this is called stalemate, and it is a draw.</p></li>
+</ul>
+{% endblock %}

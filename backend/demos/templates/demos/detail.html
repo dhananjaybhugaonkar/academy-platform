@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}Demo request{% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{% url 'demos:list' demo.academy.pk %}">Back to all requests</a></p>
+  <a class="back" href="{% url 'demos:list' demo.academy.pk %}">{% icon 'chevron-left' %}All requests</a>
   <h1>{{ demo.parent_name }}</h1>
   {% for message in messages %}<p class="saved" role="status">{{ message }}</p>{% endfor %}
   <dl class="details">

@@ -1,0 +1,26 @@
+{% extends 'chessboard/base.html' %}
+{% load static look %}
+
+{% block title %}Learn the pieces{% endblock %}
+{% block heading %}Learn the pieces{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/learn.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="desk puzzles learning" id="desk">
+  <div class="board-place"><div id="board" role="group" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div class="says" id="says" role="status"><h2 id="title">Loading…</h2><p id="text"></p></div>
+    <p class="best" id="best"></p>
+    <div class="steps-row" id="steps"></div>
+    <div class="puzzle-buttons">
+      <button type="button" class="button" id="next" hidden>Next{% icon 'arrow-right' %}</button>
+      <button type="button" class="quiet" id="restart">{% icon 'rotate-ccw' %}Start again</button>
+    </div>
+    <h2>All lessons</h2>
+    <div class="lesson-list">
+      {% for id, name, piece, sign in lessons %}<button type="button" data-lesson="{{ id }}">{% if piece %}<i class="piece {{ piece }}"></i>{% else %}{% icon sign %}{% endif %}<span>{{ name }}</span></button>{% endfor %}
+    </div>
+    <small>This browser remembers your stars. They are not sent to the academy.</small>
+  </div>
+</div>
+{% endblock %}

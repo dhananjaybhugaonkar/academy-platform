@@ -1,10 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from .access import MANAGERS, academy_page
-from .forms import CoachForm
+from courses.starter import add_chess_courses
+from website.starter import add_starter_texts
+
+from .access import COACHES, MANAGERS, OWNERS, PARENTS, STAFF, academy_page
+from .forms import CoachForm, NewAcademyForm
 from .invites import give_access, send_welcome
 from .models import Academy, Membership
 
@@ -37,10 +43,70 @@ def academy_list(request):
 
 
 @login_required
+def academy_new(request):
+    """Adds a customer: an academy with its own website, and an account for its owner."""
+    if not request.user.is_staff:
+        raise Http404
+    form = NewAcademyForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data
+        with transaction.atomic():  # Saves everything, or nothing if a step fails.
+            academy = form.save()
+            membership = give_access(
+                academy, data['owner_email'], Membership.Role.OWNER, data['owner_name']
+            )
+            if data['with_courses']:
+                add_chess_courses(academy)
+            add_starter_texts(academy)
+        messages.success(request, f'{academy.name} has its own website now: /academy/{academy.slug}/')
+        tell_result(request, membership)
+        return redirect('academies:list')
+    return render(
+        request,
+        'academies/form.html',
+        {
+            'form': form,
+            'title': 'Add an academy',
+            'intro': 'The academy gets its own website. Its owner can change all words, photos, colors, '
+            'courses and coaches without you.',
+            'back_url': reverse('academies:list'),
+            'button': 'Add academy and send email',
+        },
+    )
+
+
+def menu_cards(academy, roles):
+    """The private pages of an academy, but only those that somebody with these roles may open."""
+    new_demos = academy.demo_requests.filter(status='new').count
+    new_messages = academy.messages.filter(is_answered=False).count
+    cards = [
+        (PARENTS, 'classes:my_children', 'smile', 'My children', 'Classes, homework and progress'),
+        (COACHES, 'coaches:me', 'video', 'My coach page', 'Start a class, your groups and your to-do list'),
+        (MANAGERS, 'demos:list', 'phone', 'Free demo requests', 'Parents to call, and booked demos', new_demos),
+        (MANAGERS, 'families:list', 'users', 'Families and students', 'Add students and send parents their account link'),
+        (STAFF, 'classes:groups', 'calendar-days', 'Groups and classes', 'Class times, attendance and homework'),
+        (MANAGERS, 'academies:coaches', 'user-round', 'Coaches', 'Add a coach, see their page or pause their access'),
+        (MANAGERS, 'courses:list', 'graduation-cap', 'Courses and fees', 'What parents see on the website'),
+        (MANAGERS, 'website:editor', 'palette', 'My website', 'Words, photos, reviews, colors and shop'),
+        (MANAGERS, 'website:messages', 'mail', 'Messages', 'What visitors wrote on your contact page', new_messages),
+        (OWNERS, 'meetings:online_classes', 'laptop', 'Online classes', 'Connect Zoom and Google Meet'),
+    ]
+    return [
+        {
+            'url': reverse(page, args=[academy.pk]), 'icon': icon, 'name': name, 'text': text,
+            'new': count[0]() if count else 0,
+        }
+        for allowed, page, icon, name, text, *count in cards
+        if not roles.isdisjoint(allowed)
+    ]
+
+
+@login_required
 def academy_detail(request, pk):
     # "Not found" is the answer for both a missing academy and somebody else's,
     # so nobody can learn which academies exist by guessing numbers.
     academy = get_object_or_404(Academy.objects.for_user(request.user), pk=pk)
+    request.academy = academy
     members = (
         Membership.objects.visible_to(request.user)
         .filter(academy=academy)
@@ -54,14 +120,7 @@ def academy_detail(request, pk):
     return render(
         request,
         'academies/detail.html',
-        {
-            'academy': academy,
-            'members': members,
-            'can_manage': not roles.isdisjoint(Membership.MANAGER_ROLES),
-            'is_owner': Membership.Role.OWNER in roles,
-            'is_coach': Membership.Role.COACH in roles,
-            'is_parent': Membership.Role.GUARDIAN in roles,
-        },
+        {'academy': academy, 'members': members, 'menu': menu_cards(academy, roles)},
     )
 
 

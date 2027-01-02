@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}My profile{% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{% url 'coaches:me' academy.pk %}">Back to my coach page</a></p>
+  <a class="back" href="{% url 'coaches:me' academy.pk %}">{% icon 'chevron-left' %}My coach page</a>
   <h1>My profile</h1>
   <form class="form" method="post" enctype="multipart/form-data">
     {% csrf_token %}

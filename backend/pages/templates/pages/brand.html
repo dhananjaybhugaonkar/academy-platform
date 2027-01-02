@@ -1,0 +1,2 @@
+{# The logo and name of the academy, with a link to its home page. #}
+{% load look %}<a class="brand" href="{{ site_info.home_url }}">{% if site_info.content.logo %}<img src="{{ site_info.content.logo.url }}" alt="">{% else %}<span class="mark">{% icon 'graduation-cap' %}</span>{% endif %}<span>{{ site_info.name }}</span></a>

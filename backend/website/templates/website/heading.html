@@ -1,0 +1,6 @@
+{# The heading above a part of the home page, with "Edit" for the owner. #}
+{% load look %}<div class="heading">
+  <p class="pill">{% icon sign %}{{ label }}</p>
+  <h2 data-word="title-{{ key }}">{{ title }}</h2>
+  {% if can_edit %}{% if list %}<a class="edit" href="{% url 'website:items' academy.pk list %}">{% icon 'pencil' %}Edit</a>{% elif key == 'courses' %}<a class="edit" href="{% url 'courses:list' academy.pk %}">{% icon 'pencil' %}Edit</a>{% endif %}{% endif %}
+</div>

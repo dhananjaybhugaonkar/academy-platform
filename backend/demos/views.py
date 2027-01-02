@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from academies.access import visit_academy
 from academies.models import Academy
 
 from .emails import email_managers
@@ -14,7 +15,7 @@ from .models import DemoRequest
 
 def book(request, slug):
     """Public page: anyone can ask for a free demo class."""
-    academy = get_object_or_404(Academy, slug=slug)
+    academy = visit_academy(request, slug)
     form = BookingForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST':
         if form.is_spam:
@@ -27,14 +28,14 @@ def book(request, slug):
 
 
 def thanks(request, slug):
-    academy = get_object_or_404(Academy, slug=slug)
-    return render(request, 'demos/thanks.html', {'academy': academy})
+    return render(request, 'demos/thanks.html', {'academy': visit_academy(request, slug)})
 
 
 @login_required
 def request_list(request, academy_pk):
     """Private page: only this academy's owner and admins can open it."""
     academy = get_object_or_404(Academy.objects.managed_by(request.user), pk=academy_pk)
+    request.academy = academy
     demo_requests = academy.demo_requests.select_related('coach__user')
     with timezone.override(ZoneInfo(academy.time_zone)):
         return render(
@@ -49,6 +50,7 @@ def request_detail(request, academy_pk, pk):
         pk=pk,
         academy_id=academy_pk,
     )
+    request.academy = demo.academy
     # Dates typed and shown on this page use the academy's own time zone.
     with timezone.override(ZoneInfo(demo.academy.time_zone)):
         form = ManageForm(

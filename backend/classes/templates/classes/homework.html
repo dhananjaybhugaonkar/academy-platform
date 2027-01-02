@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}{{ homework.title }}{% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{% url 'classes:group' academy.pk homework.group_id %}">Back to {{ homework.group.name }}</a></p>
+  <a class="back" href="{% url 'classes:group' academy.pk homework.group_id %}">{% icon 'chevron-left' %}{{ homework.group.name }}</a>
   <h1>{{ homework.title }}</h1>
   {% include 'academies/messages.html' %}
   {% include 'classes/homework_text.html' %}

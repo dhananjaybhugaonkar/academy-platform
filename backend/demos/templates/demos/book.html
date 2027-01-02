@@ -1,20 +1,35 @@
 {% extends 'pages/base.html' %}
+{% load static look %}
 
 {% block title %}Book a free demo class{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">{% endblock %}
 
 {# New parents have no account, so these pages do not offer sign-in. #}
 {% block sign_in_link %}{% endblock %}
 
 {% block content %}
-<section class="page">
+<section class="band page-head">
   <h1>Book a free demo class</h1>
-  <p>Tell us how to reach you. {{ academy.name }} will contact you to agree on a time. You do not need an account.</p>
-  <form class="form" method="post">
-    {% csrf_token %}
-    {% include 'demos/fields.html' %}
-    <div class="trap" aria-hidden="true">Leave this empty {{ form.website }}</div>
-    <button class="button">Ask for my free demo</button>
-    <small>Only the people who run {{ academy.name }} and this website can see these details.</small>
-  </form>
+  <p>Your child tries a class with {{ academy.name }}. You do not need an account, and there is nothing to pay.</p>
+</section>
+<section class="band two-parts">
+  <div>
+    <h2>What happens next</h2>
+    <ol class="next-steps">
+      <li><strong>We contact you</strong>{{ academy.name }} calls or writes to you, and you choose a day and a time together.</li>
+      <li><strong>Your child tries a class</strong>The coach sees what your child knows already.</li>
+      <li><strong>You decide</strong>If you both like it, we help you find the right course. You get your account when you join.</li>
+    </ol>
+  </div>
+  <div class="white-box first">
+    <h2>Tell us how to reach you</h2>
+    <form class="form" method="post">
+      {% csrf_token %}
+      {% include 'demos/fields.html' %}
+      <div class="trap" aria-hidden="true">Leave this empty {{ form.website }}</div>
+      <button class="button">Ask for my free demo</button>
+      <small>Only the people who run {{ academy.name }} and this website can see these details.</small>
+    </form>
+  </div>
 </section>
 {% endblock %}

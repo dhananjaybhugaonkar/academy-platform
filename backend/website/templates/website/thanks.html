@@ -1,0 +1,25 @@
+{# After a visitor sent a form. The booking page uses it too, with other words. #}
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Thank you{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">{% endblock %}
+
+{% block content %}
+<section class="band page-head thanks">
+  <span class="bubble">{% icon 'check' %}</span>
+  <h1>Thank you</h1>
+  <p>{% block thanks %}{{ academy.name }} has your message and will answer you by email or phone.{% endblock %}</p>
+  <p><a class="quiet" href="{{ site_info.home_url }}">Back to the home page</a></p>
+</section>
+{% if site_info.show.chess %}
+<section class="band">
+  <h2>Would you like to play some chess now?</h2>
+  <ul class="cards three">
+    <li><a class="card" href="{% url 'chessboard:learn' %}"><span class="bubble">{% icon 'star' %}</span><h3>Learn the pieces</h3><p>Short lessons for children who are new to chess.</p></a></li>
+    <li><a class="card" href="{% url 'chessboard:play' %}"><span class="bubble">{% icon 'bot' %}</span><h3>Play the computer</h3><p>It starts easy and finds the right level.</p></a></li>
+    <li><a class="card" href="{% url 'chessboard:tactics' %}"><span class="bubble">{% icon 'puzzle' %}</span><h3>Solve puzzles</h3><p>Find the best move, from easy to very hard.</p></a></li>
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

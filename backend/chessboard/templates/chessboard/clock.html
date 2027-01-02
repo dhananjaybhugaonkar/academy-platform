@@ -1,0 +1,38 @@
+{% extends 'chessboard/base.html' %}
+{% load static look %}
+
+{% block title %}Chess clock{% endblock %}
+{% block heading %}Chess clock{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/clock.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="clock-desk">
+  <div class="clock" id="clock">
+    <button type="button" class="clock-side far" data-side="1"><span class="clock-time">10:00</span><span class="clock-words">Player 2</span></button>
+    <div class="clock-middle">
+      <button type="button" class="round" id="pause" aria-label="Pause" disabled>{% icon 'pause' %}</button>
+      <button type="button" class="round" id="reset" aria-label="Start again">{% icon 'rotate-ccw' %}</button>
+      <button type="button" class="round" id="big" aria-label="Full screen">{% icon 'maximize' %}</button>
+    </div>
+    <button type="button" class="clock-side" data-side="0"><span class="clock-time">10:00</span><span class="clock-words">Player 1</span></button>
+  </div>
+  <div class="panel">
+    <h2>How much time?</h2>
+    <form id="setup" class="clock-setup">
+      <div class="tools" role="group" aria-label="Usual times">
+        {% for minutes, extra in times %}<button type="button" data-minutes="{{ minutes }}" data-extra="{{ extra }}" aria-label="{{ minutes }} minutes and {{ extra }} extra seconds">{{ minutes }} + {{ extra }}</button>{% endfor %}
+      </div>
+      <label for="minutes">Minutes for each player</label>
+      <input type="number" id="minutes" min="1" max="180" value="10" required inputmode="numeric">
+      <label for="extra">Extra seconds after each move</label>
+      <input type="number" id="extra" min="0" max="60" value="0" required inputmode="numeric">
+    </form>
+    <p class="status-line" id="status" role="status"></p>
+    <ol class="how">
+      <li>Put the phone or tablet next to your board.</li>
+      <li>Press your side after your move. Then the other time runs.</li>
+      <li>Who plays Black presses first, so White's time starts.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

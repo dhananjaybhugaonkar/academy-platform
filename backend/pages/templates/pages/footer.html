@@ -1,0 +1,37 @@
+{# The bottom of every page: links and ways to reach the academy. Empty ones stay hidden. #}
+{% load look %}<footer>
+  <div class="footer-columns">
+    <div>
+      {% include 'pages/brand.html' %}
+      {% if site_info.content.headline %}<p>{{ site_info.content.headline }} {{ site_info.content.headline_end }}</p>{% endif %}
+      {% if site_info.social %}<div class="social">
+        {% for sign, name, url in site_info.social %}<a class="brand-icon" href="{{ url }}" rel="noopener noreferrer" target="_blank" aria-label="{{ name }}">{% icon sign %}</a>{% endfor %}
+      </div>{% endif %}
+    </div>
+    <nav aria-label="Academy">
+      <h2>Academy</h2>
+      <ul>
+        {% if site_info.show.about %}<li><a href="{{ site_info.home_url }}#about">About us</a></li>{% endif %}
+        {% if site_info.show.team %}<li><a href="{{ site_info.home_url }}#team">Our team</a></li>{% endif %}
+        {% if site_info.courses %}<li><a href="{% url 'courses:public_list' site_info.slug %}">Courses and fees</a></li>{% endif %}
+        {% if site_info.has_shop %}<li><a href="{% url 'website:shop' site_info.slug %}">Shop</a></li>{% endif %}
+        {% if site_info.slug %}<li><a href="{% url 'website:contact' site_info.slug %}">Contact</a></li>{% endif %}
+      </ul>
+    </nav>
+    {% if site_info.show.chess or site_info.show.history %}<nav aria-label="Chess">
+      <h2>Chess</h2>
+      <ul>
+        {% if site_info.show.chess %}<li><a href="{% url 'chessboard:play' %}">Play the computer</a></li>
+        <li><a href="{% url 'chessboard:tactics' %}">Tactics</a></li>
+        <li><a href="{% url 'chessboard:learn' %}">Learn the pieces</a></li>
+        <li><a href="{% url 'chessboard:analysis' %}">Board analysis</a></li>{% endif %}
+        {% if site_info.show.history %}<li><a href="{% url 'chesshistory:start' %}">History of chess</a></li>{% endif %}
+      </ul>
+    </nav>{% endif %}
+    {% with content=site_info.content %}{% if content.email or content.phone or content.whatsapp or content.address %}<div class="footer-contact">
+      <h2>Contact</h2>
+      {% include 'pages/contact_lines.html' %}
+    </div>{% endif %}{% endwith %}
+  </div>
+  <div class="footer-end"><span>{{ site_info.name }}, {% now 'Y' %}</span>{% block footer_end %}{% endblock %}</div>
+</footer>

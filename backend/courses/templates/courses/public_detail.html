@@ -1,18 +1,27 @@
 {% extends 'pages/base.html' %}
+{% load static look %}
 
 {% block title %}{{ course.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">{% endblock %}
 
 {% block content %}
-<section class="page">
-  <p><a href="{% url 'courses:public_list' academy.slug %}">All courses</a></p>
+<section class="band page-head">
+  <a class="back" href="{% url 'courses:public_list' academy.slug %}">{% icon 'chevron-left' %}All courses</a>
+  {% if piece %}<img class="course-piece big" src="{% static 'chessboard/pieces/'|add:piece|add:'.svg' %}" alt="">{% endif %}
   <h1>{{ course.name }}</h1>
   <p>{{ course.summary }}</p>
-  {% if course.learn_list %}
-  <h2>What students learn</h2>
-  <ul class="learn">{% for line in course.learn_list %}<li>{{ line }}</li>{% endfor %}</ul>
-  {% endif %}
-  <h2>Fee</h2>
-  <p>{{ course.fee_text }}</p>
-  <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class</a>
+</section>
+<section class="band two-parts left-wide">
+  <div>
+    <h2>What students learn</h2>
+    {% if course.learn_list %}<ul class="ticks">{% for line in course.learn_list %}<li>{% icon 'check' %}<span>{{ line }}</span></li>{% endfor %}</ul>
+    {% else %}<p>Book a free demo class. The coach then tells you what your child will learn in this course.</p>{% endif %}
+  </div>
+  <div class="white-box">
+    <h2>Fee</h2>
+    <p class="fee">{{ course.fee_text }}</p>
+    <p>The first class is a free demo, and you do not need an account to book it.</p>
+    <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo class{% icon 'arrow-right' %}</a>
+  </div>
 </section>
 {% endblock %}

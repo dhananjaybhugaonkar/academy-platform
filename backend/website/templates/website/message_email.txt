@@ -1,0 +1,5 @@
+{% autoescape off %}{{ message.name }} sent a message to {{ message.academy.name }} on the website.
+
+Read and answer it here (sign in with your own email and password):
+{{ link }}
+{% endautoescape %}

@@ -1,0 +1,63 @@
+{% extends 'chessboard/base.html' %}
+{% load static look %}
+
+{% block title %}Play the computer{% endblock %}
+{% block heading %}Play{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/play.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="desk puzzles play" id="desk" data-script="{% static 'chessboard/vendor/stockfish-19-lite-single.js' %}" data-program="{% static 'chessboard/vendor/stockfish-19-lite-single.wasm' %}">
+  <div class="board-place">
+    <p class="player" id="above"></p>
+    <div id="board" role="group" aria-label="Chess board"></div>
+    <p class="player" id="below"></p>
+  </div>
+  <div class="panel">
+    <form class="setup" id="setup">
+      <fieldset class="choose"><legend>Play against</legend>
+        <label><input type="radio" name="against" value="computer" checked>{% icon 'bot' %}The computer</label>
+        <label><input type="radio" name="against" value="friend">{% icon 'users' %}A friend on this screen</label>
+      </fieldset>
+      <div id="for-computer">
+        <div id="for-start">
+          <label class="on-off"><input type="checkbox" role="switch" id="find" checked>Let the computer find my level</label>
+          <small id="find-text"></small>
+          <label class="strength" for="level"><span>Strength: <b id="level-name"></b></span><span id="level-words"></span></label>
+          <input type="range" id="level" min="0" max="12" value="2">
+          <fieldset class="choose three"><legend>Your pieces</legend>
+            <label><input type="radio" name="pieces" value="w" checked><i class="piece wk"></i>White</label>
+            <label><input type="radio" name="pieces" value="b"><i class="piece bk"></i>Black</label>
+            <label><input type="radio" name="pieces" value="any">{% icon 'refresh-cw' %}Surprise me</label>
+          </fieldset>
+        </div>
+        <p id="ending-text" hidden>You have the stronger side. Can you win? The computer defends as well as it can.</p>
+      </div>
+      <label for="start">Start from</label>
+      <select id="start" name="start"><option value="">A new game</option>
+        <optgroup label="Practise winning endings">{% for fen, name in endings %}<option value="{{ fen }}" data-ending="1">{{ name }}</option>{% endfor %}</optgroup></select>
+      <button class="button">{% icon 'swords' %}Start</button>
+    </form>
+
+    <div class="game" id="game" hidden>
+      <p class="now-playing" id="status" role="status"></p>
+      <p id="new-level"></p>
+      <div class="puzzle-buttons" id="after" hidden>
+        <button type="button" class="button" id="again">Play again</button>
+        <a class="quiet" id="look" data-page="{% url 'chessboard:analysis' %}">{% icon 'search' %}See my mistakes</a>
+      </div>
+      <div class="moves" id="moves"></div>
+      <div class="walk">
+        {% include 'chessboard/walk.html' %}
+      </div>
+      <div class="game-buttons">
+        <button type="button" class="quiet small" id="undo">{% icon 'undo-2' %}Take back</button>
+        <button type="button" class="quiet small" id="hint">{% icon 'lightbulb' %}Hint</button>
+        <button type="button" class="quiet small" id="resign">{% icon 'flag' %}Give up</button>
+        <button type="button" class="quiet small" id="new">{% icon 'plus' %}New game</button>
+      </div>
+    </div>
+    <p class="saved" id="message" role="status" hidden></p>
+    <small>The computer is Stockfish, a free chess program. It runs in your own browser, and nobody else sees your games. Its ratings are estimates: on other websites, and in tournaments, ratings are counted in another way.</small>
+  </div>
+</div>
+{% endblock %}

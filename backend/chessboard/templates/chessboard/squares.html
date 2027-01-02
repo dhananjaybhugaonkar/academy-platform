@@ -1,0 +1,33 @@
+{% extends 'chessboard/base.html' %}
+{% load static look %}
+
+{% block title %}Name the square{% endblock %}
+{% block heading %}Name the square{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/squares.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="desk puzzles" id="desk">
+  <div class="board-place find-place">
+    <div id="board" role="group" aria-label="Chess board"></div>
+    <p class="find" id="find" hidden><b id="now"></b><span id="then"></span></p>
+  </div>
+  <div class="panel">
+    <div class="says" id="says" role="status"><h2 id="title">Where is e4?</h2><p id="text">You see the name of a square. Click it as fast as you can. You have 30 seconds.</p></div>
+    <dl class="puzzle-numbers">
+      <div><dt>Seconds left</dt><dd id="left">30</dd></div>
+      <div><dt>Found</dt><dd id="found">0</dd></div>
+      <div><dt>Your best</dt><dd id="best">0</dd></div>
+    </dl>
+    <div class="puzzle-buttons"><button type="button" class="button" id="start">{% icon 'play' %}Start</button></div>
+    <form class="setup" id="setup">
+      <fieldset class="choose three"><legend>You play</legend>
+        <label><input type="radio" name="side" value="w" checked><i class="piece wk"></i>White</label>
+        <label><input type="radio" name="side" value="b"><i class="piece bk"></i>Black</label>
+        <label><input type="radio" name="side" value="any">{% icon 'refresh-cw' %}Both</label>
+      </fieldset>
+      <label class="on-off"><input type="checkbox" role="switch" id="letters" checked>Show letters and numbers at the edge</label>
+    </form>
+    <small>The letter names the file, which goes up and down. The number names the rank, which goes from left to right.</small>
+  </div>
+</div>
+{% endblock %}

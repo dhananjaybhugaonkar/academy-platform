@@ -15,6 +15,11 @@ const OPINIONS = {
   14: '⩲', 15: '⩱', 16: '±', 17: '∓', 18: '+−', 19: '−+',
 };
 
+/** Turns a computer move such as "e7e8q" into {from: 'e7', to: 'e8', promotion: 'q'}. */
+export function toMove(uci) {
+  return {from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4]};
+}
+
 /** A new game. It can start from any position. */
 export function newGame(fen = START, tags = {}) {
   return {tags, result: '*', root: {fen, parent: null, next: [], comment: '', opinions: []}};
@@ -84,6 +89,17 @@ export function look(fen) {
   return {turn, legal, ending, check};
 }
 
+/** How the game ended, with the two rules that look at the moves before this one as well. */
+export function endingOf(node) {
+  const {ending} = look(node.fen);
+  if (ending) return ending;
+  if (Number(node.fen.split(' ')[4]) >= 100) return 'fifty moves';
+  const place = ({fen}) => fen.split(' ').slice(0, 4).join(' ');
+  let times = 0;
+  for (let item = node; item; item = item.parent) times += place(item) === place(node) ? 1 : 0;
+  return times >= 3 ? 'three times' : '';
+}
+
 /** Turns computer moves such as "g1f3" into the way people write them, with move numbers. */
 export function inWords(fen, moves) {
   const chess = new Chess(fen);
@@ -92,7 +108,7 @@ export function inWords(fen, moves) {
     const number = chess.moveNumber();
     const white = chess.turn() === 'w';
     try {
-      const {san} = chess.move({from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4]});
+      const {san} = chess.move(toMove(uci));
       if (white) words.push(`${number}. ${san}`);
       else words.push(words.length ? san : `${number}… ${san}`);
     } catch {

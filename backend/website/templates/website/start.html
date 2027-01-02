@@ -1,0 +1,37 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Your website{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/editor.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page">
+  <a class="back" href="{% url 'academies:detail' academy.pk %}">{% icon 'chevron-left' %}{{ academy.name }}</a>
+  <div class="title-line"><h1>Your website</h1>{% if academy.slug %}<a class="button" href="{{ site_info.home_url }}">Open my website{% icon 'external-link' %}</a>{% endif %}</div>
+  {% include 'academies/messages.html' %}
+  <p>Choose a part and change it. Visitors see the change right after you click Save. On your website itself you also find small "Edit" buttons, which only you can see.</p>
+
+  {% if is_empty %}
+  <div class="start-box"><p><strong>Your website is still empty.</strong> We can fill it with first words that fit most academies. You change them later.</p>
+    <form method="post" action="{% url 'website:starter_texts' academy.pk %}">{% csrf_token %}<button class="button">Fill in the first words</button></form></div>
+  {% endif %}
+
+  <h2 class="gap">Words, photos and colors</h2>
+  <ul class="cards">
+    {% for key, part in forms.items %}
+    <li><a class="card" href="{% url 'website:form' academy.pk key %}"><span class="bubble">{% icon part.icon %}</span><h3>{{ part.name }}</h3><p>{{ part.intro }}</p></a></li>
+    {% endfor %}
+  </ul>
+
+  <h2 class="gap">Lists</h2>
+  <ul class="cards">
+    {% for key, kind, all, public in lists %}
+    <li><a class="card" href="{% url 'website:items' academy.pk key %}"><span class="bubble">{% icon kind.icon %}</span><h3>{{ kind.name }}</h3><p>{{ kind.intro }}</p>
+      <span class="card-end">{% if not all %}Empty{% elif all == public %}{{ all }} on the website{% else %}{{ public }} on the website, {{ all }} saved{% endif %}</span></a></li>
+    {% endfor %}
+    <li><a class="card" href="{% url 'courses:list' academy.pk %}"><span class="bubble">{% icon 'graduation-cap' %}</span><h3>Courses and fees</h3><p>The courses that parents can choose, with the fee of each one.</p></a></li>
+    <li><a class="card" href="{% url 'website:messages' academy.pk %}"><span class="bubble">{% icon 'mail' %}</span><h3>Messages from visitors</h3><p>What people wrote on your contact page.</p>
+      {% if new_messages %}<span class="card-end">{{ new_messages }} not answered</span>{% endif %}</a></li>
+  </ul>
+</section>
+{% endblock %}

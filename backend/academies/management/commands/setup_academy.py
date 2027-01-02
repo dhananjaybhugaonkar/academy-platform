@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from academies.models import Academy, Membership
+from website.starter import add_starter_texts
 
 User = get_user_model()
 
@@ -50,6 +51,7 @@ class Command(BaseCommand):
                 Membership.objects.create(
                     user=user, academy=academy, role=role, status=Membership.Status.ACTIVE
                 )
+            add_starter_texts(academy)
         self.stdout.write(
             self.style.SUCCESS(f'Done. {email} is now the owner and a coach of {academy.name}.')
         )

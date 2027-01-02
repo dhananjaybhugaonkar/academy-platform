@@ -1,0 +1,8 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block story %}
+<ol class="years-line">
+  {% for year, title, sign, text in steps %}<li><span class="year">{{ year }}</span><span class="bubble">{% icon sign %}</span><div class="card"><h2>{{ title }}</h2><p>{{ text }}</p>{% if forloop.last %}<p><a class="button small" href="{% url 'chessboard:play' %}">{% icon 'swords' %}Play against it</a></p>{% endif %}</div></li>{% endfor %}
+</ol>
+{% endblock %}

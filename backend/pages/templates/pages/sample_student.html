@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}{{ student.name }} (sample){% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{% url 'pages:sample_dashboard' %}">Back to dashboard</a></p>
+  <a class="back" href="{% url 'pages:sample_dashboard' %}">{% icon 'chevron-left' %}Dashboard</a>
   <div class="person">
     {% include 'pages/portrait.html' with person=student %}
     <div><h1>{{ student.name }}</h1><p>{{ student.group }}</p></div>

@@ -1,0 +1,9 @@
+{# Courses as cards. "courses" holds pairs: a course, and the chess piece that is its picture. #}
+{% load static look %}<ul class="cards courses">
+  {% for course, piece in courses %}
+  <li><a class="card rise" href="{% url 'courses:public_detail' academy.slug course.slug %}">
+    {% if piece %}<img class="course-piece" src="{% static 'chessboard/pieces/'|add:piece|add:'.svg' %}" alt="">{% else %}<span class="bubble">{% icon 'book-open' %}</span>{% endif %}
+    <h3>{{ course.name }}</h3><p>{{ course.summary }}</p><span class="card-end">{{ course.fee_text }}{% icon 'arrow-right' %}</span>
+  </a></li>
+  {% empty %}<li>Our courses will appear here soon.</li>{% endfor %}
+</ul>

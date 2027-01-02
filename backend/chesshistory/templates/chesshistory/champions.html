@@ -1,0 +1,23 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block script %}<script type="module" src="{% static 'chesshistory/champions.js' %}"></script>{% endblock %}
+
+{% block story %}
+<form class="year-box" id="year-form" hidden>
+  <label for="year">Who was the champion when you were born?</label>
+  <div class="year-line"><output id="year-now" for="year"></output><input type="range" id="year" min="{{ first_year }}" max="{% now 'Y' %}" value="2012"></div>
+  <div class="year-answers" id="year-answers" role="status"></div>
+</form>
+<div class="pair champions">
+  {% for key, title, people in lists %}
+  <section>
+    <h2>{{ title }}</h2>
+    <ol>
+      {% for person in people %}<li data-list="{{ key }}" data-first="{{ person.first }}" data-last="{{ person.last|default:'' }}"><span class="years">{{ person.first }}–{% if person.last %}{{ person.last }}{% else %}today{% endif %}</span><div><strong>{{ person.name }}</strong><span class="country">{{ person.country }}</span>{% if person.text %}<p>{{ person.text }}</p>{% endif %}</div></li>{% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+<p class="under-list">Between 1993 and 2006 there were two world titles at the same time. The first list follows the line from Kasparov to Kramnik.</p>
+{% endblock %}

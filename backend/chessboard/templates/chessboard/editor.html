@@ -1,0 +1,75 @@
+{% extends 'chessboard/base.html' %}
+{% load static look %}
+
+{% block title %}Board editor{% endblock %}
+{% block heading %}Board editor{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/editor.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="desk puzzles teach" id="desk">
+  <div class="board-place">
+    <div class="palette" role="group" aria-label="Black pieces">{% for piece in 'kqrbnp' %}<button type="button" data-tool="b{{ piece }}"><i class="piece b{{ piece }}"></i></button>{% endfor %}</div>
+    <div id="board" role="group" aria-label="Chess board"></div>
+    <div class="palette" role="group" aria-label="White pieces">{% for piece in 'kqrbnp' %}<button type="button" data-tool="w{{ piece }}"><i class="piece w{{ piece }}"></i></button>{% endfor %}</div>
+  </div>
+
+  <div class="panel">
+    <p class="word" id="word" role="status"></p>
+    <section>
+      <h2>Move and draw</h2>
+      <div class="tools">
+        <button type="button" data-tool="hand" title="Move pieces. Drag a piece off the board to remove it.">{% icon 'hand' %}Move</button>
+        <button type="button" data-tool="erase" title="Click pieces to remove them.">{% icon 'eraser' %}Remove</button>
+        <button type="button" data-tool="green" aria-label="Draw in green"><i class="ink green"></i></button>
+        <button type="button" data-tool="red" aria-label="Draw in red"><i class="ink red"></i></button>
+        <button type="button" data-tool="blue" aria-label="Draw in blue"><i class="ink blue"></i></button>
+        <button type="button" data-tool="yellow" aria-label="Draw in yellow"><i class="ink yellow"></i></button>
+      </div>
+      <div class="more-tools">
+        <button type="button" class="link" id="undo" disabled>Undo</button>
+        <button type="button" class="link" id="clean">Remove drawings</button>
+        <button type="button" class="link" id="flip">Turn the board</button>
+        <button type="button" class="link" id="big">Big board</button>
+      </div>
+    </section>
+    <section>
+      <h2>Teach the board</h2>
+      <div class="tools">
+        <button type="button" data-tool="file">Files</button>
+        <button type="button" data-tool="row">Ranks</button>
+        <button type="button" data-tool="diagonal">Diagonals</button>
+        <button type="button" data-tool="color">Colors</button>
+        <button type="button" id="tour">{% icon 'play' %}One by one</button>
+      </div>
+      <label class="on-off"><input type="checkbox" role="switch" id="names">Names on all squares</label>
+    </section>
+    <section>
+      <h2>Teach one piece</h2>
+      <div class="tools pieces">{% for piece in 'rbqnkp' %}<button type="button" data-lesson="{{ piece }}"><i class="piece w{{ piece }}"></i></button>{% endfor %}</div>
+      <label class="on-off"><input type="checkbox" role="switch" id="reach">Show where a piece can go</label>
+    </section>
+    <section>
+      <h2>Positions</h2>
+      <div class="tools">
+        <button type="button" id="usual">Start position</button>
+        <button type="button" id="empty">Empty board</button>
+      </div>
+      <form class="keep" id="keep"><label class="only-read" for="keep-name">Name of this position</label><input id="keep-name" maxlength="60" placeholder="Name, for example: Lesson 3" autocomplete="off"><button class="quiet small">{% icon 'save' %}Keep</button></form>
+      <ul class="kept" id="kept"></ul>
+      <small>This browser keeps your positions. They are not sent to the academy.</small>
+    </section>
+    <section>
+      <h2>Go on with it</h2>
+      <label class="turn">Next move: <select id="turn"><option value="w">White</option><option value="b">Black</option></select></label>
+      <div class="tools">
+        <button type="button" data-open="{% url 'chessboard:play' %}">{% icon 'bot' %}Play it</button>
+        <button type="button" data-open="{% url 'chessboard:analysis' %}">{% icon 'search' %}Analyse it</button>
+        <button type="button" id="link">{% icon 'link' %}Copy a link</button>
+      </div>
+      <label for="fen">Position as text (FEN)</label>
+      <input id="fen" spellcheck="false" autocomplete="off">
+    </section>
+    <p class="saved" id="message" role="status" hidden></p>
+  </div>
+</div>
+{% endblock %}

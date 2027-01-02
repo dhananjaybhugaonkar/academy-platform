@@ -1,53 +1,24 @@
-"""All the names, words and numbers on the website live in this one file.
+"""The people and numbers on the sample pages, and the first pictures of Chess Hacks Academy.
 
-Change the words between the quotes, save, and refresh the browser.
-The academy and owner names are real. Coaches, students, contact details and
-numbers are made up. Never type real student details here: this file is public
-on GitHub. Real academies will add their data through the database later.
+The names of the academy and its owner are real. Students, parents and numbers are made up. Never
+type details of real students here: this file is public on GitHub. The words and photos of the real
+website are in the database, and the owner changes them in the website editor.
 """
 
 ACADEMY = {
-    # The academy's "web name" in the database. The booking button uses it.
-    'slug': 'chess-hacks',
+    'slug': 'chess-hacks',  # Its "web name" in the database.
     'name': 'Chess Hacks Academy',
-    'tagline': 'Learn chess, one good move at a time.',
-    # Placeholder text: replace both lines with your own story.
-    'about': [
-        'Placeholder: say how and why Chess Hacks Academy started.',
-        'Placeholder: say who you teach and what happens in a class.',
-    ],
-    # To change a picture, put the new file in static/pages/images and write its name here.
+    # website/starter.py copies these pictures when the website gets its first words.
     'logo': 'pages/images/logo.webp',
     'photo': 'pages/images/owner-at-board.jpg',
-    'email': 'hello@example.com',
-    'phone': '555-0100',
 }
 
 # "look" describes the drawn portrait.
 # style can be: short, long, bun or curly. A person with a "photo" needs no look.
 OWNER = {
     'name': 'Dhananjay Bhugaonkar',
-    'role': 'Owner',
-    'bio': 'Placeholder: write one or two lines about yourself.',
     'photo': 'pages/images/owner.jpg',
 }
-
-COACHES = [
-    {
-        'name': 'Daniel Reyes',
-        'role': 'Intermediate coach',
-        'bio': 'Loves endgames and makes them simple.',
-        'look': {'style': 'short', 'hair': '#3a2418', 'skin': '#d9a27a', 'shirt': '#2f5d62',
-                 'background': '#f6e3c5', 'glasses': False},
-    },
-    {
-        'name': 'Grace Okafor',
-        'role': 'Tournament coach',
-        'bio': 'Helps students stay calm on big days.',
-        'look': {'style': 'curly', 'hair': '#1f1416', 'skin': '#8a5a3c', 'shirt': '#c4814f',
-                 'background': '#f3cfd3', 'glasses': False},
-    },
-]
 
 # attended is out of 8 classes and homework is out of 10.
 # The dot in each chess.com name is on purpose: real names there cannot have one,

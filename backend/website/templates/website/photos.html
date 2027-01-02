@@ -1,0 +1,14 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Photos of {{ site_info.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">
+  <script src="{% static 'website/home.js' %}" type="module"></script>{% endblock %}
+
+{% block content %}
+<section class="band">
+  {% include 'website/heading.html' with key='photos' sign='images' label='Photos' title=site_info.titles.photos list='photo' %}
+  {% if site_info.items.photo %}{% include 'website/gallery.html' with photos=site_info.items.photo most=':' %}
+  {% else %}<p class="under">Photos will appear here soon.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{# Photos in a grid. A click opens a photo in a big window. Without JavaScript it opens the file. #}
+{% load look %}<ul class="gallery" data-gallery>
+  {% for item in photos|slice:most %}<li><a href="{{ item.photo.url }}"><img src="{{ item.photo.url }}" alt="{{ item.title|default:'Photo of the academy' }}" loading="lazy"></a></li>{% endfor %}
+</ul>
+<dialog class="viewer" aria-label="Photo">
+  <button type="button" class="round" data-close aria-label="Close">{% icon 'x' %}</button>
+  <button type="button" class="round" data-step="-1" aria-label="Photo before">{% icon 'chevron-left' %}</button>
+  <figure><img src="" alt=""><figcaption></figcaption></figure>
+  <button type="button" class="round" data-step="1" aria-label="Next photo">{% icon 'chevron-right' %}</button>
+</dialog>

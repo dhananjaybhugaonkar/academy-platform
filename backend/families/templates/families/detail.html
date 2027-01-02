@@ -1,10 +1,11 @@
 {% extends 'pages/base.html' %}
+{% load look %}
 
 {% block title %}{{ family.parent_name }}{% endblock %}
 
 {% block content %}
 <section class="page">
-  <p><a href="{% url 'families:list' academy.pk %}">Back to all families</a></p>
+  <a class="back" href="{% url 'families:list' academy.pk %}">{% icon 'chevron-left' %}All families</a>
   <h1>{{ family.parent_name }}</h1>
   {% include 'academies/messages.html' %}
   <div class="pair">

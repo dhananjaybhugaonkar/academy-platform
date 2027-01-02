@@ -1,0 +1,26 @@
+{# What the history pages share: the tabs, the button to the next chapter and the sources. #}
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}{{ chapter.title }}{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{% static 'chessboard/chessboard.css' %}">
+  <link rel="stylesheet" href="{% static 'chesshistory/history.css' %}">
+  {% block script %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<section class="page chess history">
+  <header class="chess-head">
+    {% block heading %}<h1>{{ chapter.title }}</h1>{% endblock %}
+    <nav class="tabs" aria-label="History of chess">
+      {% for item in chapters %}<a href="{% url 'chesshistory:'|add:item.page %}"{% if item.page == chapter.page %} aria-current="page"{% endif %}>{{ item.short }}</a>{% endfor %}
+    </nav>
+  </header>
+  {% block story %}{% endblock %}
+  {% if next_chapter and chapter.page != 'start' %}<p class="next-chapter"><a class="button" href="{% url 'chesshistory:'|add:next_chapter.page %}">Next: {{ next_chapter.title }}{% icon 'arrow-right' %}</a></p>{% endif %}
+  <small class="credits">Read more on Wikipedia: {% for name, url in sources %}<a href="{{ url }}" rel="noopener noreferrer">{{ name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+    {% block credits %}{% endblock %}</small>
+</section>
+{% endblock %}

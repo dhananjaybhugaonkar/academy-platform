@@ -22,7 +22,8 @@ Paste the printed value after `SECRET_KEY=` in `.env`, then create the database:
 .\.venv\Scripts\python.exe backend\manage.py migrate
 ```
 
-Create your own account and your academy. You choose the email and password:
+Create your own account and your academy. You choose the email and password. The website gets its
+first words, which you change later:
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py setup_academy
@@ -34,13 +35,31 @@ Add the five chess courses with empty fees (safe to run twice):
 .\.venv\Scripts\python.exe backend\manage.py add_chess_courses
 ```
 
+After an update of the code, run `migrate` again. An academy that is older than the website editor
+gets its first words with `add_website_texts`. Words that are already there stay.
+
 ## Run the site
 
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/admin/ and press Ctrl+C in the terminal to stop the site.
+Open http://127.0.0.1:8000/ and press Ctrl+C in the terminal to stop the site.
+
+## The website of an academy
+
+Owners and admins change their website without code: sign in, click **My pages**, then **My website**.
+They can change words, photos, colors, courses, team, reviews, stories, questions and the shop, and
+switch off parts that they do not need.
+
+One installation can hold many academies. The website of the main academy opens at `/`, and every
+other one at `/academy/its-web-name/`. To add one, sign in with a platform account (the one that
+`setup_academy` made), open `/academies/` and click **Add an academy**. Its owner gets an email and does
+the rest. `MAIN_ACADEMY` in `.env` says which academy is the main one.
+
+**Reviews and photos** of people need a tick that they allowed it. **Amazon links** in the shop earn
+something when the owner adds a tracking ID from Amazon Associates. The shop then shows the sentence
+and the "(paid link)" signs that Amazon asks for, so keep them.
 
 ## Emails
 
@@ -84,8 +103,8 @@ a warning from Google until Google has checked the app.
 .\.venv\Scripts\python.exe backend\manage.py test backend
 ```
 
-The chess board also has JavaScript tests. They run in the same command when Node.js 22.7 or newer
-is installed, and are skipped without it.
+The chess board and the history pages also have JavaScript tests. They run in the same command when
+Node.js 22.7 or newer is installed, and are skipped without it.
 
 ## Folders
 
@@ -96,16 +115,17 @@ is installed, and are skipped without it.
 | `backend/accounts/` | People who sign in (by email) |
 | `backend/academies/` | Academies, and who has which role in them |
 | `backend/demos/` | Free demo booking and the owner's private request list |
-| `backend/website/` | Website editor: the owner's words, photos and contact details |
+| `backend/website/` | The public website of each academy and its editor, contact form and shop |
 | `backend/courses/` | Courses and fees, public and private pages |
 | `backend/families/` | Parents, children and their shared account |
 | `backend/classes/` | Groups, class times, attendance, homework and the family's page |
 | `backend/coaches/` | The coach's own page and profile |
 | `backend/meetings/` | Zoom and Google Meet: connecting accounts and making class links |
-| `backend/chessboard/` | Chess board for everyone: tactics and board analysis |
+| `backend/chessboard/` | Chess board for everyone: play the computer, puzzles, analysis, board editor, lessons, clock |
+| `backend/chesshistory/` | The history of chess: map, old rules, champions, famous games and a quiz |
 | `backend/media/` | Uploaded photos, never committed |
-| `backend/pages/` | Public home page and sample pages. Sample words are in `sample_data.py` |
-| `backend/pages/static/pages/` | Colors, spacing, pictures, and `forms.js` for all forms |
+| `backend/pages/` | The frame of every page, and sample pages with made-up people (`sample_data.py`) |
+| `backend/pages/static/pages/` | Colors, spacing, font, icons, and `forms.js` for all forms |
 | `.env` | Your local secrets, never committed |
 | `requirements.txt` | Python packages the project needs |
 

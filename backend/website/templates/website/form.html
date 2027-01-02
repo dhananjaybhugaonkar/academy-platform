@@ -1,0 +1,40 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}{{ part.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/editor.css' %}">
+  <script src="{% static 'website/editor.js' %}" type="module"></script>{% endblock %}
+
+{% block content %}
+<section class="page{% if part.preview and academy.slug %} wide{% endif %}">
+  <a class="back" href="{% url 'website:editor' academy.pk %}">{% icon 'chevron-left' %}Your website</a>
+  <h1>{{ part.name }}</h1>
+  {% include 'academies/messages.html' %}
+  <p>{{ part.intro }}{% if part.preview and academy.slug %} Watch the preview while you type. Visitors see it after you click Save.{% endif %}</p>
+  {% if key == 'amazon' %}
+  <ol class="steps">
+    <li>Join <a href="https://affiliate-program.amazon.com/" rel="noopener noreferrer" target="_blank">Amazon Associates</a> with your Amazon account. Each country has its own program, so join the one where your parents shop.</li>
+    <li>Tell Amazon the address of this website. Amazon looks at it and decides if you may join. It does not accept websites that are made for children, so this shop is written for parents.</li>
+    <li>Copy your tracking ID. It looks like <code>myacademy-20</code>. Paste it here and save.</li>
+  </ol>
+  <p>Your shop then shows the sentence that Amazon asks for, and "(paid link)" next to each link.</p>
+  {% endif %}
+  <div class="editor">
+    <form class="form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include 'academies/fields.html' %}
+      {% if key == 'look' %}<div class="pairs"><span>Ready-made colors:</span>
+        {% for main, accent, name in color_pairs %}<button type="button" data-main="{{ main }}" data-accent="{{ accent }}" title="{{ name }}" aria-label="{{ name }}"><i style="background:{{ main }}"></i><i style="background:{{ accent }}"></i></button>{% endfor %}</div>{% endif %}
+      <button class="button">Save</button>
+    </form>
+    {% if part.preview and academy.slug %}
+    <div class="preview">
+      <div class="preview-bar"><strong>Preview</strong><span>
+        <button type="button" class="quiet small" data-width="1280" aria-pressed="true">{% icon 'laptop' %}Computer</button>
+        <button type="button" class="quiet small" data-width="390" aria-pressed="false">Phone</button></span></div>
+      <div class="preview-window"><iframe title="Preview of your website" src="{{ site_info.home_url }}" data-part="{{ part.preview }}"></iframe></div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

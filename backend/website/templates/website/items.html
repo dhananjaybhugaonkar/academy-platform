@@ -1,0 +1,31 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}{{ kind.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/editor.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page">
+  <a class="back" href="{% url 'website:editor' academy.pk %}">{% icon 'chevron-left' %}Your website</a>
+  <div class="title-line"><h1>{{ kind.name }}</h1><span class="title-buttons">
+    {% if key == 'photo' %}<a class="button" href="{% url 'website:photos_add' academy.pk %}">{% icon 'plus' %}Add photos</a>
+    {% else %}<a class="button" href="{% url 'website:item_new' academy.pk key %}">{% icon 'plus' %}Add a {{ kind.one }}</a>{% endif %}</span></div>
+  {% include 'academies/messages.html' %}
+  <p>{{ kind.intro }}</p>
+  {% if key == 'product' %}<p>Do you want to earn a little from these links? <a href="{% url 'website:form' academy.pk 'amazon' %}">Connect your Amazon account</a>.</p>{% endif %}
+  {% if key == 'review' and not site_info.content.google_url %}<p>Tip: add your <a href="{% url 'website:form' academy.pk 'contact' %}">page on Google</a>, and visitors get a link to read all your reviews there.</p>{% endif %}
+  <ul class="item-list">
+    {% for item in items %}
+    <li id="item-{{ item.pk }}"{% if not item.is_shown %} class="off"{% endif %}>
+      {% if item.photo %}<img src="{{ item.photo.url }}" alt="" loading="lazy">{% elif item.icon %}<span class="bubble">{% icon item.icon %}</span>{% else %}<span class="bubble">{% icon kind.icon %}</span>{% endif %}
+      <div><a href="{% url 'website:item' academy.pk key item.pk %}">{{ item.title|default:'Without words' }}</a>
+        {% if item.subtitle %}<small>{{ item.subtitle }}</small>{% endif %}{% if item.text %}<p>{{ item.text|truncatewords:22 }}</p>{% endif %}</div>
+      <span class="state">{% if item.is_shown %}{% icon 'eye' %}On the website{% else %}{% icon 'eye-off' %}Hidden{% endif %}</span>
+      <form method="post" action="{% url 'website:item_move' academy.pk key item.pk %}">{% csrf_token %}
+        <button class="quiet small" name="way" value="up" aria-label="Move up"{% if forloop.first %} disabled{% endif %}>{% icon 'arrow-up' %}</button>
+        <button class="quiet small" name="way" value="down" aria-label="Move down"{% if forloop.last %} disabled{% endif %}>{% icon 'arrow-down' %}</button></form>
+    </li>
+    {% empty %}<li class="nothing">Nothing here yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

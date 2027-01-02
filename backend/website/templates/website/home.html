@@ -1,0 +1,147 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block head %}
+  {% with words=site_info.content %}<meta name="description" content="{{ site_info.name }}: {{ words.headline }} {{ words.headline_end }}">{% endwith %}
+  {% if site_info.show.chess %}<link rel="stylesheet" href="{% static 'chessboard/chessboard.css' %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'website/public.css' %}">
+  <script src="{% static 'website/home.js' %}" type="module"></script>
+{% endblock %}
+
+{% block content %}
+{% with site=site_info content=site_info.content lists=site_info.items %}
+
+{# "tint" gives every second part a soft color, also when some parts are switched off. #}
+<section class="band hero{% cycle ' tinted' '' as tint %}" id="top">
+  {% if can_edit %}<a class="edit" href="{% url 'website:form' academy.pk 'top' %}">{% icon 'pencil' %}Edit</a>{% endif %}
+  <div class="hero-words">
+    <p class="badge" data-word="badge"{% if not content.badge %} hidden{% endif %}>{% icon 'star' %}<span>{{ content.badge }}</span></p>
+    <h1><span data-word="headline">{{ content.headline|default:site.name }}</span> <em data-word="headline_end">{{ content.headline_end }}</em></h1>
+    {% with line=site.line %}
+    <p class="tagline" data-word="tagline"><span>{{ line.before }}</span>{% if line.words %}<b class="turning" data-words="{{ line.words|join:'|' }}">{{ line.words.0 }}</b>{% endif %}<span>{{ line.after }}</span></p>
+    {% endwith %}
+    <p class="hero-buttons">
+      <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo{% icon 'arrow-right' %}</a>
+      {% if site.show.chess %}<a class="quiet" href="{% url 'chessboard:play' %}">{% icon 'bot' %}Play the computer</a>{% endif %}
+    </p>
+    {% if lists.number %}
+    <dl class="counts">
+      {% for item in lists.number|slice:':4' %}<div><dt>{{ item.subtitle }}</dt><dd data-count>{{ item.title }}</dd></div>{% endfor %}
+    </dl>
+    {% endif %}
+    {% if can_edit %}<a class="edit inside" href="{% url 'website:items' academy.pk 'number' %}">{% icon 'pencil' %}Edit numbers</a>{% endif %}
+  </div>
+  <div class="hero-photo">
+    <i class="shape knight" aria-hidden="true"></i><i class="shape pawn" aria-hidden="true"></i><i class="shape bishop" aria-hidden="true"></i><i class="shape rook" aria-hidden="true"></i>
+    <div class="ring">{% if content.home_photo %}<img src="{{ content.home_photo.url }}" alt="{{ content.photo_name|default:site.name }}" data-word="home_photo">{% else %}<i class="shape king" aria-hidden="true"></i><img src="" alt="" data-word="home_photo" hidden>{% endif %}</div>
+    <p class="plate"{% if not content.photo_name %} hidden{% endif %}><strong data-word="photo_name">{{ content.photo_name }}</strong><span data-word="photo_line">{{ content.photo_line }}</span></p>
+  </div>
+</section>
+
+{% if site.show.reasons and lists.reason %}
+<section class="band{% cycle tint %}" id="reasons">
+  {% include 'website/heading.html' with key='reasons' sign='award' label='Why us' title=site.titles.reasons list='reason' %}
+  <ul class="cards three">
+    {% for item in lists.reason %}<li class="card soft rise"><span class="bubble">{% icon item.icon|default:'star' %}</span><h3>{{ item.title }}</h3><p>{{ item.text }}</p></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if site.courses %}
+<section class="band{% cycle tint %}" id="courses">
+  {% include 'website/heading.html' with key='courses' sign='graduation-cap' label='Courses' title=site.titles.courses %}
+  {% include 'courses/cards.html' with courses=site.courses %}
+</section>
+{% endif %}
+
+{% if site.show.about and content.about or site.show.about and can_edit %}
+<section class="band about{% cycle tint %}" id="about">
+  {% if can_edit %}<a class="edit" href="{% url 'website:form' academy.pk 'about' %}">{% icon 'pencil' %}Edit</a>{% endif %}
+  <div class="about-picture">{% if content.logo %}<img src="{{ content.logo.url }}" alt="Logo of {{ site.name }}">{% else %}<span class="big-mark">{% icon 'graduation-cap' %}</span>{% endif %}</div>
+  <div>
+    <p class="pill">{% icon 'heart' %}About us</p>
+    <h2 data-word="title-about">{{ site.titles.about }}</h2>
+    <p class="story" data-word="about">{{ content.about }}</p>
+    <a class="quiet" href="{% url 'website:contact' academy.slug %}">Contact us{% icon 'arrow-right' %}</a>
+  </div>
+</section>
+{% endif %}
+
+{% if site.show.team and content.owner_name or site.show.team and lists.person %}
+<section class="band{% cycle tint %}" id="team">
+  {% include 'website/heading.html' with key='team' sign='users' label='Team' title=site.titles.team list='person' %}
+  <ul class="cards people">
+    {% if content.owner_name %}
+    <li class="card rise">{% if content.owner_photo %}<img class="portrait" src="{{ content.owner_photo.url }}" alt="Photo of {{ content.owner_name }}" data-word="owner_photo">{% else %}<span class="portrait initial" aria-hidden="true">{{ content.owner_name|first|upper }}</span>{% endif %}
+      <h3 data-word="owner_name">{{ content.owner_name }}</h3><strong data-word="owner_role">{{ content.owner_role }}</strong><p data-word="owner_bio">{{ content.owner_bio }}</p></li>
+    {% endif %}
+    {% for item in lists.person %}
+    <li class="card rise">{% if item.photo %}<img class="portrait" src="{{ item.photo.url }}" alt="Photo of {{ item.title }}" loading="lazy">{% else %}<span class="portrait initial" aria-hidden="true">{{ item.title|first|upper }}</span>{% endif %}
+      <h3>{{ item.title }}</h3><strong>{{ item.subtitle }}</strong><p>{{ item.text }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if site.show.chess %}
+<section class="band filled" id="chess">
+  {% include 'chessboard/home_part.html' with title=site.titles.chess %}
+</section>
+{% endif %}
+
+{% if site.show.reviews and lists.review %}
+<section class="band{% cycle tint %}" id="reviews">
+  {% include 'website/heading.html' with key='reviews' sign='quote' label='Reviews' title=site.titles.reviews list='review' %}
+  <div class="review-slider" data-slider>
+    <ul tabindex="0" aria-label="{{ site.titles.reviews }}">
+      {% for item in lists.review %}
+      <li class="review">{% include 'website/review_card.html' %}</li>
+      {% endfor %}
+    </ul>
+    <div class="slider-buttons" hidden><button type="button" class="round" data-step="-1" aria-label="Reviews before">{% icon 'chevron-left' %}</button><span class="dots" aria-hidden="true"></span><button type="button" class="round" data-step="1" aria-label="More reviews">{% icon 'chevron-right' %}</button></div>
+  </div>
+  <p class="under">{{ site.name }} chose these reviews.{% if content.google_url %} <a href="{{ content.google_url }}" rel="noopener noreferrer" target="_blank">Read all reviews on Google</a>{% endif %}</p>
+</section>
+{% elif can_edit and site.show.reviews %}{% include 'website/only_you.html' with list='review' text='Parents trust other parents. Add your first review, and it appears here as a card.' button='Add a review' example=example_review %}{% endif %}
+
+{% if site.show.stories and lists.story %}
+<section class="band{% cycle tint %}" id="stories">
+  {% include 'website/heading.html' with key='stories' sign='trophy' label='Students' title=site.titles.stories list='story' %}
+  <ul class="cards stories">
+    {% for item in lists.story %}<li class="story-card rise">{% if item.photo %}<img src="{{ item.photo.url }}" alt="Photo of {{ item.title }}" loading="lazy">{% else %}<span class="bubble">{% icon 'trophy' %}</span>{% endif %}<div><h3>{{ item.title }}</h3><strong>{{ item.subtitle }}</strong><p>{{ item.text }}</p></div></li>{% endfor %}
+  </ul>
+</section>
+{% elif can_edit and site.show.stories %}{% include 'website/only_you.html' with list='story' text='Show what your students achieve: a first tournament, a prize or a big step forward.' button='Add a story' %}{% endif %}
+
+{% if site.show.photos and lists.photo %}
+<section class="band{% cycle tint %}" id="photos">
+  {% include 'website/heading.html' with key='photos' sign='images' label='Photos' title=site.titles.photos list='photo' %}
+  {% include 'website/gallery.html' with photos=lists.photo most=':8' %}
+  {% if lists.photo|length > 8 %}<p class="under"><a class="quiet" href="{% url 'website:photos' academy.slug %}">See all {{ lists.photo|length }} photos</a></p>{% endif %}
+</section>
+{% elif can_edit and site.show.photos %}{% include 'website/only_you.html' with list='photo' text='Show your classes and tournaments. You can add many photos at once.' button='Add photos' %}{% endif %}
+
+{% if site.show.questions and lists.question %}
+<section class="band{% cycle tint %}" id="questions">
+  {% include 'website/heading.html' with key='questions' sign='circle-question-mark' label='Questions' title=site.titles.questions list='question' %}
+  <div class="questions">
+    {% for item in lists.question %}<details><summary>{{ item.title }}{% icon 'plus' %}</summary><p>{{ item.text|linebreaksbr }}</p></details>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="band{% cycle tint %}" id="end">
+  <div class="call">
+    <i class="shape king" aria-hidden="true"></i>
+    <h2 data-word="title-end">{{ site.titles.end }}</h2>
+    <p>Book a free demo class. You do not need an account, and there is nothing to pay.</p>
+    <a class="button" href="{% url 'demos:book' academy.slug %}">Book a free demo{% icon 'arrow-right' %}</a>
+  </div>
+</section>
+
+<div class="floating">
+  {% if site.whatsapp_url %}<a class="whatsapp brand-icon" href="{{ site.whatsapp_url }}" rel="noopener noreferrer" target="_blank" aria-label="Write to us on WhatsApp">{% icon 'whatsapp' %}</a>{% endif %}
+  <a class="float-demo" href="{% url 'demos:book' academy.slug %}">Book a free demo</a>
+</div>
+{% endwith %}
+{% endblock %}

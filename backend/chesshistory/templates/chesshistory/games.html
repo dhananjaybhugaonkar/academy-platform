@@ -1,0 +1,27 @@
+{% extends 'chesshistory/base.html' %}
+{% load static look %}
+
+{% block script %}{{ games|json_script:'games' }}<script type="module" src="{% static 'chesshistory/games.js' %}"></script>{% endblock %}
+
+{% block story %}
+<div class="desk puzzles watch" id="desk">
+  <div class="board-place">
+    <p class="player" id="above"></p>
+    <div id="board" role="group" aria-label="Chess board"></div>
+    <p class="player" id="below"></p>
+  </div>
+  <div class="panel">
+    <label class="only-read" for="game">Choose a game</label>
+    <select id="game">{% for game in games %}<option value="{{ forloop.counter0 }}">{{ game.name }}, {{ game.place }} {{ game.year }}</option>{% endfor %}</select>
+    <p class="word" id="word" role="status"></p>
+    <div class="game">
+      <div class="moves" id="moves"></div>
+      <div class="walk">{% include 'chessboard/walk.html' %}</div>
+      <div class="puzzle-buttons">
+        <button type="button" class="button" id="watch">{% icon 'play' %}<span>Watch the game</span></button>
+        <a class="quiet" id="look" data-page="{% url 'chessboard:analysis' %}">{% icon 'search' %}Analyse it</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

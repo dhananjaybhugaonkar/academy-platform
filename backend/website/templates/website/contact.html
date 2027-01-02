@@ -1,0 +1,30 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Contact{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">{% endblock %}
+
+{% block content %}
+<section class="band page-head">
+  {% if can_edit %}<a class="edit" href="{% url 'website:form' academy.pk 'contact' %}">{% icon 'pencil' %}Edit</a>{% endif %}
+  <h1>Contact {{ academy.name }}</h1>
+  <p>Ask us anything about our classes. To try one first, <a href="{% url 'demos:book' academy.slug %}">book a free demo class</a>.</p>
+</section>
+<section class="band two-parts">
+  <div>
+    <h2>Reach us</h2>
+    {% with content=site_info.content %}{% if content.email or content.phone or content.whatsapp or content.address %}{% include 'pages/contact_lines.html' %}{% else %}<p>Send us a message with the form, and we will answer by email.</p>{% endif %}{% endwith %}
+    {% if site_info.social %}<div class="social">{% for sign, name, url in site_info.social %}<a class="brand-icon" href="{{ url }}" rel="noopener noreferrer" target="_blank" aria-label="{{ name }}">{% icon sign %}</a>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="white-box">
+    <h2>Send a message</h2>
+    <form class="form" method="post">
+      {% csrf_token %}
+      {% for field in form %}{% if field.name != 'website' %}<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if not field.field.required %} (optional){% endif %}</label>{{ field.errors }}{{ field }}{% endif %}{% endfor %}
+      <div class="trap" aria-hidden="true">Leave this empty {{ form.website }}</div>
+      <button class="button">Send message</button>
+      <small>Only the people who run {{ academy.name }} and this website can see these details.</small>
+    </form>
+  </div>
+</section>
+{% endblock %}

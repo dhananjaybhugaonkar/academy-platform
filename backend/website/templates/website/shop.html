@@ -1,0 +1,25 @@
+{% extends 'pages/base.html' %}
+{% load static look %}
+
+{% block title %}Shop{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'website/public.css' %}">{% endblock %}
+
+{% block content %}
+<section class="band page-head">
+  {% if can_edit %}<a class="edit" href="{% url 'website:items' academy.pk 'product' %}">{% icon 'pencil' %}Edit</a>{% endif %}
+  <h1>Chess shop</h1>
+  <p>For parents: boards, clocks and books for practice at home. You buy them in another shop, such as Amazon.</p>
+</section>
+<section class="band">
+  {% if earns %}<p class="saved earns">As an Amazon Associate I earn from qualifying purchases.</p>{% endif %}
+  <ul class="cards products">
+    {% for item, link in products %}
+    <li><a class="card" href="{{ link }}" rel="sponsored nofollow noopener noreferrer" target="_blank">
+      <span class="product-picture">{% if item.photo %}<img src="{{ item.photo.url }}" alt="" loading="lazy">{% else %}{% icon 'shopping-bag' %}{% endif %}</span>
+      <h2>{{ item.title }}</h2><p>{{ item.text }}</p>
+      <span class="card-end">Look in the shop{% icon 'external-link' %}{% if earns %}<small>(paid link)</small>{% endif %}</span>
+    </a></li>
+    {% empty %}<li>Nothing here yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -7,6 +7,8 @@ import {
   readGame, removeMove, splitGames, writePgn,
 } from './game.js';
 import {remember, remembered} from './memory.js';
+import {Opponent} from './opponent.js';
+import {Review} from './review.js';
 
 const BIGGEST_FILE = 3 * 1024 * 1024;
 const MOST_GAMES = 500;
@@ -16,12 +18,30 @@ const board = new Board(get('board'), play);
 const moveButtons = new Map(); // Every move in the list, and its button.
 let game = newGame();
 let here = game.root; // The position on the board.
-let engine = null;
+let engine = null; // Shows the best moves for the position on the board.
+let checker = null; // Looks at a whole game, to find the mistakes.
 let gamesInFile = [];
+const review = new Review({
+  ask(question) {
+    checker ??= new Opponent({...get('desk').dataset, onProblem: engineProblem});
+    return checker.ask(question);
+  },
+  forget: () => checker?.forget(),
+  show(node, arrows) {
+    go(node);
+    board.setArrows(arrows);
+    board.comeIntoView();
+  },
+  changed() {
+    drawMoves();
+    go(here);
+  },
+});
 
 // ------------------------------------------------------------------------- The game
 
 function open(newOne, side = 'w') {
+  review.close();
   game = newOne;
   here = game.root;
   const {White, Black} = game.tags;
@@ -43,6 +63,12 @@ function go(node, side = board.side) {
   get('main').disabled = isMainLine(node);
   get('remove').disabled = !node.parent;
   get('fen').value = node.fen;
+  // Other pages can go on with this position.
+  for (const id of ['play-here', 'edit-here']) {
+    get(id).href = `${get(id).dataset.page}?${new URLSearchParams({fen: node.fen, side})}`;
+  }
+  get('play-here').hidden = Boolean(now.ending);
+  review.follow(node);
   think(now); // This can make the list shorter, so it comes before scrolling the list.
   markMove();
 }
@@ -82,6 +108,9 @@ function moveButton(node) {
 
 /** The main line goes in two columns, like a score sheet. Side lines go under the move. */
 function drawMoves() {
+  review.keepFor(game.root);
+  get('check').disabled = !game.root.next.length;
+  get('check').lastChild.textContent = review.busy ? 'Stop' : 'Find mistakes';
   const list = get('moves');
   const cells = [];
   let waiting = false; // True while white's move waits for black's move next to it.
@@ -146,7 +175,7 @@ function markMove() {
 // ------------------------------------------------------------------------- The computer
 
 function think({turn, ending}) {
-  const on = get('engine').checked;
+  const on = get('engine').checked && !review.busy; // One job at a time.
   get('gauge').hidden = get('thoughts').hidden = !on;
   board.setArrows([]);
   get('lines').replaceChildren();
@@ -189,7 +218,8 @@ function showGauge(score) {
 }
 
 function engineProblem() {
-  engine = null;
+  engine = checker = null;
+  review.close();
   get('engine').checked = false;
   think({});
   say('The computer analysis could not start in this browser. Everything else still works.');
@@ -271,6 +301,12 @@ when('new', 'click', () => {
   say('');
   open(newGame());
 });
+when('check', 'click', () => {
+  if (!review.busy) return review.start(game.root);
+  review.close();
+  drawMoves();
+  go(here);
+});
 when('engine', 'change', () => {
   remember('engine', get('engine').checked);
   go(here);
@@ -307,7 +343,8 @@ document.addEventListener('keydown', (event) => {
   go(node);
 });
 
-// The Tactics page links here with a position, and the moves that solve the puzzle.
+// Other pages link here with a position and its moves, for example the answer of a puzzle. After a
+// game against the computer, "check" asks for the mistakes at once.
 function begin() {
   const asked = new URLSearchParams(window.location.search);
   get('engine').checked = remembered('engine', false) === true;
@@ -318,6 +355,7 @@ function begin() {
       node = (move && addMove(node, {from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4]})) || node;
     }
     open(first, asked.get('side') === 'b' ? 'b' : 'w');
+    if (asked.has('check') && first.root.next.length) review.start(first.root, asked.get('check') === 'me' ? board.side : null);
   } catch (error) {
     open(newGame());
     say(error.message);

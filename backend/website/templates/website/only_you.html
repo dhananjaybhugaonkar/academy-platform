@@ -1,0 +1,10 @@
+{# A reminder for the owner. Visitors never see it. #}
+{% load look %}<section class="band only-you">
+  <div>
+    <div class="only-words">
+      <p><strong>Only you can see this box.</strong> {{ text }}</p>
+      <a class="quiet" href="{% url 'website:items' academy.pk list %}">{% icon 'plus' %}{{ button }}</a>
+    </div>
+    {% if example %}<div class="review">{% include 'website/review_card.html' with item=example %}</div>{% endif %}
+  </div>
+</section>
