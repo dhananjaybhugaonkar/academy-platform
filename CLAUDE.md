@@ -15,13 +15,19 @@ Multi-academy, multi-subject SaaS. Chess first, then math, science and others.
 Keep it a modular Django monolith; subject modules stay separate from shared code.
 
 ## Where things are
-- `backend/accounts/`: users, sign in by email
+- `backend/accounts/`: users, sign in by email. The "Coach" choice opens the coach's own page.
 - `backend/academies/`: academies, memberships and roles, private pages, `setup_academy` command
 - `backend/demos/`: free demo booking and the owner's private request list
 - `backend/website/`: website editor. Once the owner saves it, the home page stops showing samples.
 - `backend/courses/`: courses and fees. An empty fee shows "Ask us about the fee".
 - `backend/families/`: families, children, and approving a family after payment
 - `backend/classes/`: groups, class times, attendance, homework, and the parent pages
+- `backend/coaches/`: the coach's own page (`coaches:me`) and profile
+- `backend/meetings/`: Zoom and Google Meet. Other apps use only `rooms.py`. Its `testing.py` has
+  a pretend Zoom and Google, so tests never go online.
+- `backend/chessboard/`: public pages for tactics and board analysis. Everything happens in the
+  visitor's browser, and our server never hears about games or results. The list of other
+  people's files and their licences is in `static/chessboard/vendor/README.md`.
 - `backend/academies/access.py`: `academy_page(roles)` guards private pages. Use it for new ones.
 - `backend/academies/testing.py`: made-up people for permission tests
 - `backend/pages/`: home page and sample coach, student and parent pages. All their words and
@@ -32,7 +38,8 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - Look: simple, clutter free and beautiful, on computers and phones.
 
 ## Current state (2027-01-02)
-- Next step: the owner tries the new pages with made-up people, then hosting decisions.
+- Next step: the owner connects a real Zoom account and tries one class with made-up people, then
+  hosting decisions. Zoom and Google Meet were only tested with the pretend service so far.
 - The site runs only on the owner's PC, so links in emails do not open for parents yet.
 - `main` holds only ticket 1. Later work is on branches stacked on each other, and the newest,
   `sample-website-editor`, contains all of it. The owner has not approved merging to `main`
@@ -49,6 +56,9 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 - Django admin shows every academy, so only platform staff may have `is_staff`.
 - The GitHub repository is public: never commit secrets or personal data.
 - Do not claim coaches are FIDE rated until the owner confirms it.
+- Zoom's start link opens the class as its host. Only that coach may get it, never a student.
+- Do not add `chessground`, the board code of Lichess: its GPL licence would cover our own code
+  too. Stockfish (also GPL) stays a separate program, with the link to its source on the pages.
 
 ## Commands (from the repository root)
 - The site may already be running at http://127.0.0.1:8000/. Check before starting it again.
@@ -62,10 +72,10 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
 3. Sign-in, private academy pages, tests proving cross-academy access is denied (done)
 4. Teacher, Student and Guardian relationships (done)
 5. Subject, Course, Batch and Enrollment models (done: a batch is called `Group`)
-6. ClassSession with time zone and Zoom URL (done)
+6. ClassSession with time zone and Zoom URL (done; the website makes the links, see H)
 7. Assignment, Submission and basic scoring models (done: `Homework`)
 8. Coach and student dashboards with test accounts (done: groups page and `my-children`)
-9. Chessboard, PGN upload, game and variation navigation
+9. Chessboard, PGN upload, game and variation navigation (done: "Board analysis")
 10. PGN-based homework exercise with recorded completion
 
 ### Added by the owner on 2026-12-31 (A to E come before ticket 4)
@@ -86,5 +96,13 @@ Keep it a modular Django monolith; subject modules stay separate from shared cod
     create their account. Parents cannot sign up without this approval.
   - The students are kids without email, so parent and child share one account that uses the
     parent's email: live classes, homework, practice and progress.
-- Before real visitors use the site: limit repeated form posts, and decide how long to
-  keep parents' contact details.
+
+### Added by the owner on 2027-01-02
+- H. Online classes: a coach schedules and starts Zoom or Google Meet classes on the website, and
+  families join from their own page (done; the owner still has to connect the real accounts)
+- I. Coach sign-in that opens the coach's own page with all their details (done)
+- J. "Chess board" section with "Tactics" and "Board analysis", and a board that looks like the one
+  on Lichess (done; puzzle results are not saved for each child yet)
+
+### Before real visitors use the site
+- Limit repeated form posts, and decide how long to keep parents' contact details.

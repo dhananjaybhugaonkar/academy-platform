@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site_info.name }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+  <script src="{% static 'pages/forms.js' %}" defer></script>
+  {% block head %}{% endblock %}
 </head>
 <body>
   {# Every page shares this top bar. Each page fills in the "content" block. #}
@@ -14,6 +16,7 @@
       <a href="{% url 'pages:home' %}#about">About</a>
       <a href="{% url 'pages:home' %}#team">Team</a>
       {% if site_info.has_courses %}<a href="{% url 'courses:public_list' site_info.slug %}">Courses and fees</a>{% endif %}
+      <a href="{% url 'chessboard:hub' %}">Chess board</a>
       {% if site_info.is_sample and request.resolver_match.namespace == 'pages' %}
       <a href="{% url 'pages:sample_dashboard' %}">Coach view</a>
       <a href="{% url 'pages:sample_parent' %}">Parent view</a>

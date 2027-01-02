@@ -12,12 +12,21 @@ from .models import Academy, Membership
 @login_required
 def start(request):
     """After sign-in: goes straight to the right page when there is only one choice."""
-    memberships = list(Membership.objects.filter(user=request.user, status=Membership.Status.ACTIVE))
+    memberships = Membership.objects.filter(user=request.user, status=Membership.Status.ACTIVE)
+    if request.GET.get('as') == 'coach':
+        coaching = memberships.filter(role=Membership.Role.COACH)
+        if len(coaching) == 1:
+            return redirect('coaches:me', academy_pk=coaching[0].academy_id)
+        if not coaching:
+            messages.error(request, 'This account is not a coach account, so here are your own pages.')
     academies = {item.academy_id for item in memberships}
+    roles = {item.role for item in memberships}
     if len(academies) != 1:
         return redirect('academies:list')
-    if {item.role for item in memberships} == {Membership.Role.GUARDIAN}:
+    if roles == {Membership.Role.GUARDIAN}:
         return redirect('classes:my_children', academy_pk=academies.pop())
+    if roles == {Membership.Role.COACH}:
+        return redirect('coaches:me', academy_pk=academies.pop())
     return redirect('academies:detail', pk=academies.pop())
 
 
@@ -49,6 +58,7 @@ def academy_detail(request, pk):
             'academy': academy,
             'members': members,
             'can_manage': not roles.isdisjoint(Membership.MANAGER_ROLES),
+            'is_owner': Membership.Role.OWNER in roles,
             'is_coach': Membership.Role.COACH in roles,
             'is_parent': Membership.Role.GUARDIAN in roles,
         },

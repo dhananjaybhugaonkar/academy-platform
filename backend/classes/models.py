@@ -7,6 +7,7 @@ from django.utils import timezone
 from academies.models import Academy, Membership
 from courses.models import Course
 from families.models import Student
+from meetings.models import OnlineMeeting
 
 
 class GroupQuerySet(models.QuerySet):
@@ -44,13 +45,26 @@ class Group(models.Model):
         return self.name
 
 
+LONGEST_CLASS = 480  # Minutes
+
+
+class ClassSessionQuerySet(models.QuerySet):
+    def coming_up(self, limit):
+        """The next classes. A class stays here until it ends, so latecomers can still join."""
+        now = timezone.now()
+        recent = self.filter(starts_at__gt=now - timedelta(minutes=LONGEST_CLASS))
+        return [item for item in recent.order_by('starts_at') if item.ends_at > now][:limit]
+
+
 class ClassSession(models.Model):
     """One class on one day."""
 
     group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='sessions')
     starts_at = models.DateTimeField('date and time')
     minutes = models.PositiveSmallIntegerField(
-        'length in minutes', default=60, validators=[MinValueValidator(10), MaxValueValidator(480)]
+        'length in minutes',
+        default=60,
+        validators=[MinValueValidator(10), MaxValueValidator(LONGEST_CLASS)],
     )
     topic = models.CharField(max_length=150, blank=True)
     note = models.TextField(
@@ -59,6 +73,14 @@ class ClassSession(models.Model):
         blank=True,
         help_text='Every family in the group sees this, so do not write about one child.',
     )
+    # How people join online: a meeting this website made, or a link the coach pasted.
+    meeting = models.ForeignKey(
+        OnlineMeeting, on_delete=models.SET_NULL, null=True, blank=True, related_name='sessions'
+    )
+    occurrence_id = models.CharField(max_length=255, blank=True)  # This week in a series.
+    link = models.URLField('class link', max_length=1000, blank=True)
+
+    objects = ClassSessionQuerySet.as_manager()
 
     class Meta:
         ordering = ['starts_at']
@@ -73,6 +95,21 @@ class ClassSession(models.Model):
     @property
     def has_started(self):
         return self.starts_at <= timezone.now()
+
+    @property
+    def has_ended(self):
+        return self.ends_at <= timezone.now()
+
+    @property
+    def join_url(self):
+        """The link students use. Empty when nobody has added one yet."""
+        return self.meeting.join_url if self.meeting else self.link or self.group.meeting_url
+
+    @property
+    def place(self):
+        if self.meeting:
+            return self.meeting.get_service_display()
+        return 'Online link' if self.join_url else 'No link yet'
 
 
 class Attendance(models.Model):

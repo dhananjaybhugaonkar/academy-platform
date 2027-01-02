@@ -1,7 +1,5 @@
 """Pages for a family's shared account: only their own children, never other families."""
 
-from datetime import timedelta
-
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -17,15 +15,17 @@ def progress(child):
     """Everything the page shows about one child."""
     now = timezone.now()
     groups = child.groups.filter(is_active=True)
-    sessions = ClassSession.objects.filter(group__in=groups).select_related('group')
-    # A class stays on the page until it ends, so a late child can still join.
-    soon = sessions.filter(starts_at__gt=now - timedelta(hours=8))
+    sessions = ClassSession.objects.filter(group__in=groups).select_related(
+        'group__coach__user', 'meeting'
+    )
+    upcoming = sessions.coming_up(6)
     marks = list(child.attendance.values_list('present', flat=True))
     answers = {item.homework_id: item for item in child.submissions.all()}
     scores = [item.score for item in answers.values() if item.score is not None]
     return {
         'child': child,
-        'upcoming': [session for session in soon if session.ends_at > now][:5],
+        'next': upcoming[0] if upcoming else None,
+        'later': upcoming[1:],
         'attended': sum(marks),
         'classes': len(marks),
         'average': round(sum(scores) / len(scores), 1) if scores else None,

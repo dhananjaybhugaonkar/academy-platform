@@ -1,0 +1,54 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Online classes{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'academies:detail' academy.pk %}">Back to {{ academy.name }}</a></p>
+  <h1>Online classes</h1>
+  {% include 'academies/messages.html' %}
+  <p>Connect Zoom or Google Meet, and a class link is made each time a coach schedules a class.</p>
+
+  <section>
+    <h2>Zoom</h2>
+    {% if account %}
+    <p>Zoom is connected. A free Zoom account ends each class after 40 minutes, and a paid one does not.</p>
+    <p>Each coach below must be a user in this Zoom account. To add one, sign in at <a href="https://zoom.us/" rel="noopener noreferrer" target="_blank">zoom.us</a>, click your picture, then <b>Admin Center</b>, <b>Users</b> and <b>Add Users</b>. The coach must accept the email from Zoom.</p>
+    <ul class="plain">
+      {% for coach, email in coaches %}
+      <li><span>{{ coach.user.get_full_name|default:coach.user.email }}</span><span>{{ email }}</span>
+        <a href="{% url 'meetings:zoom_host' academy.pk coach.pk %}">Change Zoom email</a></li>
+      {% empty %}<li>No coaches yet.</li>{% endfor %}
+    </ul>
+    <form method="post" action="{% url 'meetings:zoom_disconnect' academy.pk %}" data-ask="Disconnect Zoom? To connect it again, you need the three codes again.">{% csrf_token %}<button class="link">Disconnect Zoom</button></form>
+    {% else %}
+    <p>You do this once. It takes three codes from your own Zoom account.</p>
+    <ol class="steps">
+      <li>Open <a href="https://marketplace.zoom.us/" rel="noopener noreferrer" target="_blank">marketplace.zoom.us</a> and sign in with the academy's Zoom account.</li>
+      <li>In the lower left corner, click <b>Developer</b>.</li>
+      <li>Click the plus sign next to <b>Developer</b>, then <b>Build an app</b>. Choose <b>Server-to-Server OAuth app</b> and click <b>Create</b>. Name it <b>Academy website</b>.</li>
+      <li>On the <b>Information</b> page, fill in a short description, the company name, and your name and email.</li>
+      <li>On the <b>Scopes</b> page, click <b>Add Scopes</b> and add these four:
+        <ul>{% for scope in scopes %}<li><code>{{ scope }}</code></li>{% endfor %}</ul></li>
+      <li>On the <b>Activation</b> page, activate the app.</li>
+      <li>Open <b>App credentials</b> and copy the three codes into the boxes below.</li>
+    </ol>
+    <form class="form" method="post">
+      {% csrf_token %}
+      {% include 'academies/fields.html' %}
+      <button class="button">Connect Zoom</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2 class="gap">Google Meet</h2>
+    {% if google_ready %}
+    <p>Google Meet is ready. Each coach connects their own Google account on their coach page.</p>
+    {% else %}
+    <p>Google Meet is not set up yet. It needs two codes in the website's <code>.env</code> file. The steps are in README.md, and Google will ask for this address:</p>
+    <p><code>{{ google_return_url }}</code></p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

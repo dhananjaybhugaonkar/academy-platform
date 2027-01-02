@@ -1,0 +1,21 @@
+{% extends 'chessboard/base.html' %}
+{% load static %}
+
+{% block title %}Chess board{% endblock %}
+{% block heading %}Chess board{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/hub.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<ul class="choices">
+  <li><a href="{% url 'chessboard:tactics' %}">
+    <div data-fen="r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR" data-last="g8 f6" aria-hidden="true"></div>
+    <h2>Tactics</h2>
+    <p>Find the best move in puzzles from real games. Choose your level, from easy to hard.</p>
+  </a></li>
+  <li><a href="{% url 'chessboard:analysis' %}">
+    <div data-fen="r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1" data-last="e8 g8" aria-hidden="true"></div>
+    <h2>Board analysis</h2>
+    <p>Play through a game, try other moves, and let the computer show the best ones.</p>
+  </a></li>
+</ul>
+{% endblock %}

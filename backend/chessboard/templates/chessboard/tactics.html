@@ -1,0 +1,32 @@
+{% extends 'chessboard/base.html' %}
+{% load static %}
+
+{% block title %}Tactics{% endblock %}
+{% block heading %}Tactics{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/tactics.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="desk puzzles" id="desk" data-puzzles="{% static 'chessboard/puzzles.json' %}">
+  <div class="board-place"><div id="board" role="group" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div class="says" id="says" role="status"><h2 id="title">Loading…</h2><p id="text"></p></div>
+    <div class="puzzle-buttons">
+      <button type="button" class="button" id="next" hidden>Next puzzle</button>
+      <button type="button" class="quiet" id="hint" hidden>Hint</button>
+      <button type="button" class="quiet" id="answer" hidden>Show the answer</button>
+      <a id="look" data-page="{% url 'chessboard:analysis' %}" hidden>Look at it on the analysis board</a>
+    </div>
+    <div class="puzzle-choice">
+      <label for="level">Level</label>
+      <select id="level">{% for value, name in levels %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>
+      <label for="kind">Kind of puzzle</label>
+      <select id="kind"><option value="">All kinds</option>{% for value, name in kinds %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>
+    </div>
+    <dl class="puzzle-numbers">
+      <div><dt>Solved</dt><dd id="solved">0</dd></div>
+      <div><dt>In a row</dt><dd id="row">0</dd></div>
+    </dl>
+    <small>This browser remembers your numbers. They are not sent to the academy.</small>
+  </div>
+</div>
+{% endblock %}

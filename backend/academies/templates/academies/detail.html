@@ -6,8 +6,10 @@
 <section class="page">
   <p><a href="{% url 'academies:list' %}">Back to my academies</a></p>
   <h1>{{ academy.name }}</h1>
+  {% include 'academies/messages.html' %}
   <ul class="plain">
     {% if is_parent %}<li><a href="{% url 'classes:my_children' academy.pk %}">My children</a><span>Classes, homework and progress</span></li>{% endif %}
+    {% if is_coach %}<li><a href="{% url 'coaches:me' academy.pk %}">My coach page</a><span>Start a class, your groups and your to-do list</span></li>{% endif %}
     {% if can_manage %}
     <li><a href="{% url 'demos:list' academy.pk %}">Free demo requests</a><span>Parents to call, and booked demos</span></li>
     <li><a href="{% url 'families:list' academy.pk %}">Families and students</a><span>Add students and send parents their account link</span></li>
@@ -15,7 +17,8 @@
     {% if can_manage or is_coach %}<li><a href="{% url 'classes:groups' academy.pk %}">Groups and classes</a><span>Class times, attendance and homework</span></li>{% endif %}
     {% if can_manage %}
     <li><a href="{% url 'courses:list' academy.pk %}">Courses and fees</a><span>What parents see on the website</span></li>
-    <li><a href="{% url 'academies:coaches' academy.pk %}">Coaches</a><span>Add a coach or pause their access</span></li>
+    <li><a href="{% url 'academies:coaches' academy.pk %}">Coaches</a><span>Add a coach, see their page or pause their access</span></li>
+    {% if is_owner %}<li><a href="{% url 'meetings:online_classes' academy.pk %}">Online classes</a><span>Connect Zoom and Google Meet</span></li>{% endif %}
     <li><a href="{% url 'website:edit' academy.pk %}">Edit website</a><span>Your words, photos and contact details</span></li>
     {% endif %}
   </ul>

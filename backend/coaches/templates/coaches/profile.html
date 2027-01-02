@@ -1,0 +1,73 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ coach.user.get_full_name|default:'Coach' }}{% endblock %}
+
+{% block content %}
+<section class="page">
+  {% if not is_me %}<p><a href="{% url 'academies:coaches' academy.pk %}">Back to all coaches</a></p>{% endif %}
+  <div class="person">
+    {% if profile.photo %}<img class="portrait" src="{{ profile.photo.url }}" alt="Photo of {{ coach.user.get_full_name }}">
+    {% else %}<span class="portrait initial" aria-hidden="true">{{ coach.user.get_full_name|default:coach.user.email|first|upper }}</span>{% endif %}
+    <div><h1>{{ coach.user.get_full_name|default:coach.user.email }}</h1>
+      <p>Coach at {{ academy.name }}{% if is_me %}. <a href="{% url 'coaches:edit' academy.pk %}">Edit my profile</a>{% endif %}</p>
+      {% if profile.about %}<p>{{ profile.about|linebreaksbr }}</p>{% endif %}</div>
+  </div>
+  {% include 'academies/messages.html' %}
+
+  {% if next %}
+  <section class="next-class">
+    <div>
+      <h2>Next class: <span class="together">{{ next.starts_at|date:'l, M j, g:i A' }}</span></h2>
+      <p>{{ next.group.name }}{% if next.topic %}: {{ next.topic }}{% endif %}. {{ next.place }}. <a href="{% url 'classes:session' academy.pk next.pk %}">Class details</a></p>
+    </div>
+    {% if is_me and next.join_url %}<form method="post" action="{% url 'classes:session_open' academy.pk next.pk %}" target="_blank">{% csrf_token %}<button class="button">Start class</button></form>
+    {% elif is_me %}<a class="button" href="{% url 'classes:session_online' academy.pk next.pk %}">Add the class link</a>{% endif %}
+  </section>
+  {% endif %}
+
+  <div class="pair">
+    <section>
+      <h2>{% if is_me %}My groups{% else %}Groups{% endif %}</h2>
+      <ul class="plain">
+        {% for group in groups %}
+        <li><span><a href="{% url 'classes:group' academy.pk group.pk %}">{{ group.name }}</a><small>{{ group.course.name }}, {{ group.size }} student{{ group.size|pluralize }}</small></span>
+          <a class="button small" href="{% url 'classes:session_new' academy.pk group.pk %}">Schedule a class</a></li>
+        {% empty %}<li>No groups yet. The academy's owner or admin adds them.</li>{% endfor %}
+      </ul>
+
+      <h2 class="gap">Later classes</h2>
+      <ul class="plain">
+        {% for session in later %}<li><a href="{% url 'classes:session' academy.pk session.pk %}">{{ session.starts_at|date:'D, M j, g:i A' }}</a><span>{{ session.group.name }}</span><span>{{ session.place }}</span></li>
+        {% empty %}<li>No {% if next %}other {% endif %}classes planned.</li>{% endfor %}
+      </ul>
+      <small>Time zone: {{ academy.time_zone }}</small>
+    </section>
+
+    <section>
+      <h2>To do</h2>
+      <ul class="plain">
+        {% for item in to_score %}<li><a href="{% url 'classes:score' academy.pk item.homework_id item.student_id %}">Score {{ item.student.name }}'s homework</a><span>{{ item.homework.title }}</span></li>{% endfor %}
+        {% for session in to_mark %}<li><a href="{% url 'classes:session' academy.pk session.pk %}">Mark attendance</a><span>{{ session.group.name }}, {{ session.starts_at|date:'M j' }}</span></li>{% endfor %}
+        {% if not to_score and not to_mark %}<li>Nothing to do. Well done!</li>{% endif %}
+      </ul>
+
+      {% if demos %}
+      <h2 class="gap">Free demo classes</h2>
+      <ul class="plain">
+        {% for demo in demos %}<li><span>{{ demo.demo_time|date:'D, M j, g:i A' }}</span><span>{{ demo.parent_name }}</span><span>{{ demo.get_level_display }}</span></li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      <h2 class="gap">Online class links</h2>
+      <ul class="plain">
+        <li><span>Zoom<small>{% if zoom_ready %}Host: {{ zoom_email }}{% else %}The academy's owner connects it once for everyone{% endif %}</small></span><span>{% if zoom_ready %}Ready{% else %}Not connected{% endif %}</span></li>
+        <li><span>Google Meet<small>{% if not google_ready %}Not set up on this website yet{% elif google_account.needs_reconnect %}Google asks you to connect again{% elif google_account %}Classes go in a separate Google calendar{% elif is_me %}Uses your own Google account. We cannot see your private events{% else %}The coach connects their own Google account{% endif %}</small></span>
+          {% if google_account and not google_account.needs_reconnect %}<span>Ready</span>
+          {% if is_me %}<form method="post" action="{% url 'meetings:google_disconnect' academy.pk %}">{% csrf_token %}<button class="link">Disconnect</button></form>{% endif %}
+          {% elif google_ready and is_me %}<form method="post" action="{% url 'meetings:google_connect' academy.pk %}">{% csrf_token %}<button class="button small">Connect</button></form>
+          {% else %}<span>Not connected</span>{% endif %}</li>
+      </ul>
+    </section>
+  </div>
+</section>
+{% endblock %}

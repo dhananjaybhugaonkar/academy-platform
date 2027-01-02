@@ -72,17 +72,40 @@ class CoachTests(AcademyTestCase):
 
 
 class StartTests(AcademyTestCase):
-    def go(self, user):
+    def go(self, user, **choice):
         self.client.force_login(user)
-        return self.client.get(reverse('academies:start')).url
+        return self.client.get(reverse('academies:start'), choice).url
 
     def test_each_person_lands_on_their_own_page(self):
         home = reverse('academies:detail', args=[self.knights.pk])
         self.assertEqual(self.go(self.owner), home)
-        self.assertEqual(self.go(self.coach.user), home)
+        self.assertEqual(self.go(self.coach.user), reverse('coaches:me', args=[self.knights.pk]))
         self.assertEqual(self.go(self.parent), reverse('classes:my_children', args=[self.knights.pk]))
         add_member('owner@knights.example', self.rooks, Role.COACH)
         self.assertEqual(self.go(self.owner), reverse('academies:list'))
+
+    def test_coach_choice_opens_the_coach_page(self):
+        coach_page = reverse('coaches:me', args=[self.knights.pk])
+        add_member('owner@knights.example', self.knights, Role.COACH)
+        for person in (self.coach.user, self.owner):
+            self.assertEqual(self.go(person, **{'as': 'coach'}), coach_page)
+        self.assertEqual(self.go(self.owner), reverse('academies:detail', args=[self.knights.pk]))
+
+    def test_coach_choice_gives_nobody_extra_rights(self):
+        self.coach.status = Status.SUSPENDED
+        self.coach.save()
+        for person, page in (
+            (self.parent, reverse('classes:my_children', args=[self.knights.pk])),
+            (self.admin, reverse('academies:detail', args=[self.knights.pk])),
+            (self.coach.user, reverse('academies:list')),
+        ):
+            with self.subTest(person=person.email):
+                self.assertEqual(self.go(person, **{'as': 'coach'}), page)
+                self.assertContains(self.client.get(page), 'This account is not a coach account')
+
+    def test_coach_of_two_academies_chooses_one(self):
+        add_member('coach@knights.example', self.rooks, Role.COACH)
+        self.assertEqual(self.go(self.coach.user, **{'as': 'coach'}), reverse('academies:list'))
 
     def test_private_pages_do_not_say_the_records_are_made_up(self):
         self.client.force_login(self.owner)
@@ -94,13 +117,17 @@ class StartTests(AcademyTestCase):
         page = reverse('academies:detail', args=[self.knights.pk])
         families = reverse('families:list', args=[self.knights.pk])
         groups = reverse('classes:groups', args=[self.knights.pk])
-        for user, sees_families, sees_groups in (
-            (self.owner, True, True), (self.coach.user, False, True), (self.parent, False, False),
+        online = reverse('meetings:online_classes', args=[self.knights.pk])
+        coach = reverse('coaches:me', args=[self.knights.pk])
+        for user, allowed in (
+            (self.owner, [families, groups, online]), (self.admin, [families, groups]),
+            (self.coach.user, [groups, coach]), (self.parent, []),
         ):
             with self.subTest(user=user.email):
                 self.client.force_login(user)
                 html = self.client.get(page).content.decode()
-                self.assertEqual((families in html, groups in html), (sees_families, sees_groups))
+                shown = [url for url in (families, groups, online, coach) if f'"{url}"' in html]
+                self.assertEqual(shown, allowed)
 
 
 class GiveAccessTests(AcademyTestCase):

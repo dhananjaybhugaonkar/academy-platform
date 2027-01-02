@@ -1,0 +1,15 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}My profile{% endblock %}
+
+{% block content %}
+<section class="page">
+  <p><a href="{% url 'coaches:me' academy.pk %}">Back to my coach page</a></p>
+  <h1>My profile</h1>
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include 'academies/fields.html' %}
+    <button class="button">Save</button>
+  </form>
+</section>
+{% endblock %}

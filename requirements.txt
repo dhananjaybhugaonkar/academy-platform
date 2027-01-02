@@ -4,3 +4,7 @@ Django~=5.2.20
 python-dotenv~=1.2
 # Checks and resizes uploaded photos.
 Pillow~=12.0
+# Talks to Zoom and Google to make class links.
+requests~=2.34
+# Locks the Zoom and Google secrets before they are saved in the database.
+cryptography>=51,<52

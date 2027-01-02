@@ -12,13 +12,22 @@
       <div><dt>Classes attended</dt><dd>{% if row.classes %}{{ row.attended }} of {{ row.classes }}{% else %}None yet{% endif %}</dd></div>
       <div><dt>Homework average</dt><dd>{% if row.average is None %}No score yet{% else %}{{ row.average|floatformat }} / 10{% endif %}</dd></div>
     </dl>
+    {% if row.next %}
+    <section class="next-class">
+      <div>
+        <h2>Next class: <span class="together">{{ row.next.starts_at|date:'l, M j, g:i A' }}</span></h2>
+        <p>{{ row.next.group.name }}{% if row.next.topic %}: {{ row.next.topic }}{% endif %}{% if row.next.group.coach %}, with {{ row.next.group.coach.user.get_full_name|default:'your coach' }}{% endif %}</p>
+      </div>
+      {% if row.next.join_url %}<a class="button" href="{{ row.next.join_url }}" rel="noopener noreferrer" target="_blank">Join class</a>
+      {% else %}<p>The <b>Join class</b> button will appear here.</p>{% endif %}
+    </section>
+    {% endif %}
     <div class="pair">
       <section>
-        <h2>Next classes</h2>
+        <h2>Later classes</h2>
         <ul class="plain">
-          {% for session in row.upcoming %}<li><span>{{ session.starts_at|date:'D, M j, g:i A' }}<small>{{ session.group.name }}{% if session.topic %}: {{ session.topic }}{% endif %}</small></span>
-            {% if session.group.meeting_url %}<a href="{{ session.group.meeting_url }}" rel="noopener noreferrer" target="_blank">Join class</a>{% endif %}</li>
-          {% empty %}<li>No classes planned yet.</li>{% endfor %}
+          {% for session in row.later %}<li><span>{{ session.starts_at|date:'D, M j, g:i A' }}<small>{{ session.group.name }}{% if session.topic %}: {{ session.topic }}{% endif %}</small></span></li>
+          {% empty %}<li>No {% if row.next %}other {% endif %}classes planned yet.</li>{% endfor %}
         </ul>
         <small>Time zone: {{ academy.time_zone }}</small>
         {% if row.notes %}<h2 class="gap">Notes from the coach</h2>

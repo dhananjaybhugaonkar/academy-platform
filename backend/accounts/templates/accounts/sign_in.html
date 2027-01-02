@@ -5,7 +5,11 @@
 {% block content %}
 <section class="page">
   <form class="narrow" method="post">
-    <h1>Sign in</h1>
+    <h1>{% if as_coach %}Coach sign in{% else %}Sign in{% endif %}</h1>
+    <nav class="tabs" aria-label="Who is signing in">
+      <a href="{% url 'accounts:sign_in' %}"{% if not as_coach %} aria-current="page"{% endif %}>Parent or student</a>
+      <a href="{% url 'accounts:sign_in' %}?as=coach"{% if as_coach %} aria-current="page"{% endif %}>Coach</a>
+    </nav>
     {% csrf_token %}
     {{ form.non_field_errors }}
     <label for="{{ form.username.id_for_label }}">Email address</label>
@@ -13,8 +17,9 @@
     <label for="{{ form.password.id_for_label }}">Password</label>
     {{ form.password.errors }}{{ form.password }}
     <input type="hidden" name="next" value="{{ next }}">
-    <button class="button">Sign in</button>
+    <button class="button">{% if as_coach %}Open my coach page{% else %}Sign in{% endif %}</button>
     <p><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+    <small>First time here? Use the link in the email from your academy to choose a password. Academy owners and admins can use either choice.</small>
   </form>
 </section>
 {% endblock %}

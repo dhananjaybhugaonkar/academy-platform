@@ -7,6 +7,20 @@
   <p><a href="{% url 'classes:group' academy.pk session.group_id %}">Back to {{ session.group.name }}</a></p>
   <h1>{{ session.starts_at|date:'D, M j, g:i A' }}</h1>
   {% include 'academies/messages.html' %}
+  {% if not session.has_ended %}
+  <section class="next-class">
+    <div>
+      <h2>{{ session.place }}</h2>
+      <p>{% if is_host and session.meeting.service == 'zoom' %}You are the host. Students wait until you let them in.
+        {% elif session.join_url %}Students use the <b>Join class</b> button on their own page.
+        {% else %}Add a link, so that students can join.{% endif %}
+        <a href="{% url 'classes:session_online' academy.pk session.pk %}">{% if session.join_url %}Change the link{% else %}Add a link{% endif %}</a></p>
+    </div>
+    {% if session.join_url %}
+    <form method="post" action="{% url 'classes:session_open' academy.pk session.pk %}" target="_blank">{% csrf_token %}<button class="button">{% if session.group.coach.user_id == request.user.pk %}Start class{% else %}Join class{% endif %}</button></form>
+    {% endif %}
+  </section>
+  {% endif %}
   <div class="pair">
     <section>
       <h2>Attendance</h2>
@@ -21,7 +35,7 @@
       </form>
       {% else %}
       <p>You can mark attendance once the class has started.</p>
-      <form method="post" action="{% url 'classes:session_cancel' academy.pk session.pk %}">{% csrf_token %}<button class="link">Cancel this class</button></form>
+      <form method="post" action="{% url 'classes:session_cancel' academy.pk session.pk %}" data-ask="Cancel this class? It also disappears from the families' pages.">{% csrf_token %}<button class="link">Cancel this class</button></form>
       {% endif %}
     </section>
     <section>

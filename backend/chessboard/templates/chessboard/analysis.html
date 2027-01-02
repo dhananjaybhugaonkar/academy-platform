@@ -1,0 +1,59 @@
+{% extends 'chessboard/base.html' %}
+{% load static %}
+
+{% block title %}Board analysis{% endblock %}
+{% block heading %}Board analysis{% endblock %}
+{% block script %}<script type="module" src="{% static 'chessboard/analysis.js' %}"></script>{% endblock %}
+
+{% block chess %}
+<div class="desk" id="desk" data-script="{% static 'chessboard/vendor/stockfish-19-lite-single.js' %}" data-program="{% static 'chessboard/vendor/stockfish-19-lite-single.wasm' %}">
+  <div class="gauge" id="gauge" aria-hidden="true" hidden><span></span></div>
+  <div class="board-place"><div id="board" role="group" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div class="computer">
+      <label class="switch"><input type="checkbox" role="switch" id="engine"> Computer analysis</label>
+      <strong id="score"></strong>
+    </div>
+    <div class="thoughts" id="thoughts" hidden><small id="depth"></small><div id="lines"></div></div>
+    <p class="status"><span id="status" role="status"></span><b id="names"></b></p>
+    <div class="moves" id="moves" tabindex="-1"></div>
+    <div class="move-tools">
+      <button type="button" class="link" id="new">New board</button>
+      <button type="button" class="link" id="main" disabled>Make this the main line</button>
+      <button type="button" class="link" id="remove" disabled>Delete from here</button>
+    </div>
+  </div>
+  <div class="walk">
+    <button type="button" id="first" aria-label="First position" title="First position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14l-10-7z"/></svg></button>
+    <button type="button" id="back" aria-label="Previous move" title="Previous move (left arrow key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg></button>
+    <button type="button" id="next" aria-label="Next move" title="Next move (right arrow key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button>
+    <button type="button" id="last" aria-label="Last position" title="Last position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
+    <button type="button" id="flip" aria-label="Turn the board around" title="Turn the board around"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3.5 8H7v9h2V8h3.5zM16 21l4.5-5H17V7h-2v9h-3.5z"/></svg></button>
+  </div>
+</div>
+
+<p class="saved" id="message" role="status" hidden></p>
+<div class="pair open-save">
+  <form class="form" id="pgn-form">
+    <h2>A whole game</h2>
+    <label for="pgn">Moves of the game (PGN)</label>
+    <textarea id="pgn" rows="7" spellcheck="false" placeholder="Paste a game here, for example from Lichess or Chess.com"></textarea>
+    <div class="save-tools">
+      <button class="button small">Open this game</button>
+      <button type="button" class="link" id="copy-pgn">Copy</button>
+      <label class="link">Choose a PGN file<input type="file" id="file" accept=".pgn,.txt"></label>
+    </div>
+    <div id="games-box" hidden><label for="games">This file has more games</label><select id="games"></select></div>
+  </form>
+  <form class="form" id="fen-form">
+    <h2>One position</h2>
+    <label for="fen">Position as text (FEN)</label>
+    <input id="fen" spellcheck="false" autocomplete="off">
+    <div class="save-tools">
+      <button class="button small">Open this position</button>
+      <button type="button" class="link" id="copy-fen">Copy</button>
+    </div>
+    <small>Tip: draw arrows and circles on the board with the right mouse button.</small>
+  </form>
+</div>
+{% endblock %}

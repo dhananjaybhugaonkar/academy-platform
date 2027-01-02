@@ -8,16 +8,16 @@
   <h1>{{ group.name }}</h1>
   {% include 'academies/messages.html' %}
   <p>{{ group.course.name }}, coach: {% if group.coach %}{{ group.coach.user.get_full_name|default:group.coach.user.email }}{% else %}none yet{% endif %}.
-    {% if group.meeting_url %}<a href="{{ group.meeting_url }}" rel="noopener noreferrer" target="_blank">Open the online class</a>{% endif %}
+    {% if group.meeting_url %}<a href="{{ group.meeting_url }}" rel="noopener noreferrer" target="_blank">Open the group's own link</a>{% endif %}
     {% if can_manage %}<a href="{% url 'classes:group_edit' academy.pk group.pk %}">Change group, coach or students</a>{% endif %}</p>
   <div class="pair">
     <section>
       <h2>Next classes</h2>
       <ul class="plain">
-        {% for session in upcoming %}<li><a href="{% url 'classes:session' academy.pk session.pk %}">{{ session.starts_at|date:'D, M j, g:i A' }}</a><span>{{ session.topic }}</span></li>
+        {% for session in upcoming %}<li><a href="{% url 'classes:session' academy.pk session.pk %}">{{ session.starts_at|date:'D, M j, g:i A' }}</a><span>{{ session.topic }}</span><span>{{ session.place }}</span></li>
         {% empty %}<li>No classes planned.</li>{% endfor %}
       </ul>
-      <a class="button" href="{% url 'classes:session_new' academy.pk group.pk %}">Add classes</a>
+      <a class="button" href="{% url 'classes:session_new' academy.pk group.pk %}">Schedule a class</a>
       <small>Time zone: {{ academy.time_zone }}</small>
       <h2 class="gap">Past classes</h2>
       <ul class="plain">

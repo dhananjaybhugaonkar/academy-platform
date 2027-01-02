@@ -90,6 +90,22 @@ class SignInTests(TestCase):
         self.assertRedirects(self.client.post(reverse('accounts:sign_out')), '/')
         self.assertEqual(self.client.get(reverse('academies:list')).status_code, 302)
 
+    def test_coach_choice_is_kept_while_signing_in(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, f'{self.url}?as=coach')
+        self.assertNotContains(page, 'Coach sign in')
+        details = {'username': 'Coach@example.com', 'password': 'wrong'}
+        self.assertContains(self.client.post(f'{self.url}?as=coach', details), 'Coach sign in')
+        response = self.client.post(f'{self.url}?as=coach', {**details, 'password': 'a-long-test-pass'})
+        self.assertEqual(response.url, reverse('academies:start') + '?as=coach')
+
+    def test_a_private_page_still_opens_after_signing_in_as_a_coach(self):
+        response = self.client.post(
+            f'{self.url}?as=coach',
+            {'username': 'coach@example.com', 'password': 'a-long-test-pass', 'next': '/academies/'},
+        )
+        self.assertEqual(response.url, '/academies/')
+
     def test_wrong_password_shows_a_message(self):
         self.assertContains(self.sign_in('wrong'), 'Please enter a correct email address')
 

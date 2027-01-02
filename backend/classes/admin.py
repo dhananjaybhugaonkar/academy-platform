@@ -14,6 +14,7 @@ class GroupAdmin(admin.ModelAdmin):
 class ClassSessionAdmin(admin.ModelAdmin):
     list_display = ('id', 'group', 'starts_at', 'topic')
     raw_id_fields = ('group',)
+    readonly_fields = ('meeting', 'occurrence_id')
 
 
 @admin.register(Homework)

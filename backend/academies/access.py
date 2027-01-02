@@ -13,6 +13,8 @@ Role = Membership.Role
 
 MANAGERS = Membership.MANAGER_ROLES
 STAFF = (*Membership.MANAGER_ROLES, Role.COACH)
+OWNERS = (Role.OWNER,)
+COACHES = (Role.COACH,)
 PARENTS = (Role.GUARDIAN,)
 
 

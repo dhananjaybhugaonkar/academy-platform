@@ -40,10 +40,14 @@ class ClassTestCase(AcademyTestCase):
 
 class AccessTests(ClassTestCase):
     def staff_urls(self):
-        self.post_only = (self.url('attendance', self.past.pk), self.url('session_cancel', self.soon.pk))
+        self.post_only = (
+            self.url('attendance', self.past.pk), self.url('session_cancel', self.soon.pk),
+            self.url('session_open', self.soon.pk),
+        )
         return [
             self.url('group', self.group.pk), self.url('session_new', self.group.pk),
             self.url('homework_new', self.group.pk), self.url('session', self.past.pk),
+            self.url('session', self.soon.pk), self.url('session_online', self.soon.pk),
             self.url('homework', self.homework.pk), self.url('homework_edit', self.homework.pk),
             self.url('score', self.homework.pk, self.child.pk), *self.post_only,
         ]
@@ -135,7 +139,10 @@ class SessionTests(ClassTestCase):
     def test_weekly_classes_keep_the_same_local_time_when_clocks_change(self):
         self.client.post(
             self.url('session_new', self.group.pk),
-            {'starts_at': '2027-03-10T17:00', 'minutes': 45, 'topic': 'Plans', 'weeks': 2},
+            {
+                'starts_at': '2027-03-10T17:00', 'minutes': 45, 'topic': 'Plans', 'weeks': 2,
+                'where': 'own',
+            },
         )
         times = [item.starts_at.isoformat() for item in ClassSession.objects.filter(topic='Plans')]
         # New York moves its clocks on March 14, 2027, so the UTC hour changes.

@@ -1,0 +1,161 @@
+/* The chess board pages. The colors of the rest of the website are in pages/style.css. */
+[hidden] { display: none !important; }
+
+/* The board */
+.chessboard { position: relative; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); width: 100%; aspect-ratio: 1; isolation: isolate; container-type: inline-size; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.square { --mark: none; --color: #f0d9b5; --other: #946f51; position: relative; padding: 0; border: 0; background: var(--mark) var(--color); color: inherit; font: inherit; cursor: default; }
+.square.dark { --color: #b58863; --other: #f0d9b5; }
+.square.last { --color: #cdd26a; }
+.square.dark.last { --color: #aaa23a; }
+.square.hint { --color: #7fb3e6; }
+.square.check { --mark: radial-gradient(circle, #f33 10%, rgb(225 40 30 / .75) 40%, transparent 72%); }
+.square.selected { --color: #819669; }
+.square.target { --mark: radial-gradient(circle, rgb(30 95 45 / .5) 17%, transparent 19%); cursor: pointer; }
+.square.target.taken { --mark: radial-gradient(circle, transparent 78%, rgb(30 95 45 / .5) 80%); }
+.square.movable { cursor: grab; touch-action: none; }
+.square.dragged { z-index: 4; cursor: grabbing; }
+.square.over { --mark: none; --color: #819669; }
+@media (hover: hover) { .square.target:hover { --mark: none; --color: #819669; } }
+.square:focus-visible { z-index: 1; outline: 4px solid #1b62b5; outline-offset: -4px; }
+
+/* Letters and numbers at the edge */
+.square::before, .square::after { position: absolute; color: var(--other); font: 700 clamp(9px, 2cqw, 13px)/1 "Segoe UI", system-ui, sans-serif; pointer-events: none; }
+.square::before { content: attr(data-row); top: 5%; right: 6%; }
+.square::after { content: attr(data-file); bottom: 5%; left: 6%; }
+
+/* The pieces */
+.piece { position: absolute; inset: 0; z-index: 1; background: center / 100% no-repeat; pointer-events: none; }
+.wk { background-image: url("pieces/wk.svg"); }
+.wq { background-image: url("pieces/wq.svg"); }
+.wr { background-image: url("pieces/wr.svg"); }
+.wb { background-image: url("pieces/wb.svg"); }
+.wn { background-image: url("pieces/wn.svg"); }
+.wp { background-image: url("pieces/wp.svg"); }
+.bk { background-image: url("pieces/bk.svg"); }
+.bq { background-image: url("pieces/bq.svg"); }
+.br { background-image: url("pieces/br.svg"); }
+.bb { background-image: url("pieces/bb.svg"); }
+.bn { background-image: url("pieces/bn.svg"); }
+.bp { background-image: url("pieces/bp.svg"); }
+
+/* Arrows and circles */
+.chessboard > svg { position: absolute; inset: 0; z-index: 3; height: 100%; pointer-events: none; opacity: .7; }
+.chessboard polygon { fill: #15781b; }
+.chessboard circle { fill: none; stroke: #15781b; stroke-width: .07; }
+.chessboard .engine { fill: #2767b3; }
+
+/* Which piece should the pawn become? */
+.choice { position: absolute; inset: 0; z-index: 5; background: rgb(20 20 20 / .5); }
+.choice > div { position: absolute; top: 0; display: flex; flex-direction: column; width: 12.5%; }
+.choice.below > div { top: auto; bottom: 0; flex-direction: column-reverse; }
+.choice button { position: relative; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: #d9d4cc; cursor: pointer; }
+.choice button:hover, .choice button:focus-visible { border-radius: 8%; background: #f2c04a; }
+
+/* The page around the board */
+.chess { padding-block: 16px 48px; }
+.chess-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; margin-bottom: 16px; }
+.chess-head h1 { margin: 0; font-size: 34px; }
+.chess-head .tabs { margin: 0; }
+.chess-head .tabs a { flex: none; padding-inline: 20px; }
+.desk { display: grid; grid-template: "gauge board panel" 1fr "gauge board walk" auto / 14px minmax(0, clamp(300px, 100vh - 170px, 640px)) minmax(270px, 1fr); gap: 0 12px; }
+.desk.puzzles { grid-template: "board panel" auto / minmax(0, clamp(300px, 100vh - 170px, 640px)) minmax(270px, 1fr); gap: 0 32px; }
+.board-place { grid-area: board; }
+/* "contain" keeps a long list of moves from making the board's row taller. */
+.panel { grid-area: panel; display: flex; flex-direction: column; contain: size; border: 1px solid #e6ddcd; border-radius: 10px 10px 0 0; overflow: hidden; }
+.puzzles .panel { contain: none; gap: 20px; padding: 24px 28px; border-radius: 10px; background: var(--cream); }
+
+/* How good the position is, as a bar: the white part grows when white is better */
+.gauge { --white: 50%; grid-area: gauge; display: flex; align-items: flex-end; border: 1px solid #8d8377; border-radius: 4px; background: #403c38; overflow: hidden; }
+.gauge span { width: 100%; height: var(--white); background: #fff; transition: height .4s; }
+.gauge.turned { align-items: flex-start; }
+
+/* The computer's answer */
+.computer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: var(--cream); }
+.computer strong { font-size: 24px; line-height: 1.2; }
+.switch { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; }
+.switch input { appearance: none; flex: none; width: 44px; height: 24px; margin: 0; border-radius: 12px; background: #8d8377 radial-gradient(circle at 12px 12px, #fff 9px, transparent 10px); cursor: pointer; transition: background-position .15s; }
+.switch input:checked { background: #3c7a2e radial-gradient(circle at 32px 12px, #fff 9px, transparent 10px); }
+.switch input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.thoughts { min-height: 118px; padding: 6px 0; border-bottom: 1px solid #e6ddcd; }
+.thoughts small { padding: 0 16px 4px; }
+.thoughts button { display: block; width: 100%; padding: 4px 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.thoughts button:hover { background: var(--cream); }
+.thoughts b { display: inline-block; min-width: 3em; }
+
+/* The list of moves */
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; padding: 8px 16px; border-bottom: 1px solid #e6ddcd; }
+.moves { flex: 1; display: grid; grid-template-columns: 3em 1fr 1fr; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
+.moves button { padding: 5px 12px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.moves button:hover { background: var(--cream); }
+.moves button[aria-current] { background: var(--gold); font-weight: 600; }
+.moves .number { padding: 5px 0; background: var(--cream); color: #655c52; text-align: center; }
+.moves .empty { padding: 5px 12px; color: #655c52; }
+.moves .aside { grid-column: 1 / -1; margin: 0; padding: 6px 16px; border-block: 1px solid #e6ddcd; background: #fdfbf6; font-size: 15px; overflow-wrap: anywhere; }
+.moves .aside + .aside { border-top: 0; }
+.moves .aside button { padding: 1px 3px; }
+.move-tools { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 4px 16px; border-top: 1px solid #e6ddcd; }
+.move-tools button { font-size: 15px; }
+button:disabled { opacity: .4; cursor: default; }
+
+/* Steps through the game */
+.walk { grid-area: walk; display: flex; border: 1px solid #e6ddcd; border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
+.walk button { flex: 1; display: grid; place-items: center; padding: 10px; border: 0; background: var(--cream); cursor: pointer; }
+.walk button:hover:enabled { background: var(--light); }
+.walk button:focus-visible { outline-offset: -3px; }
+.walk svg { width: 26px; fill: var(--ink); }
+
+/* Open and save */
+#message { margin: 20px 0 0; }
+.open-save { margin-top: 36px; }
+.open-save .form { max-width: none; }
+.open-save h2 { margin-bottom: 0; font-size: 24px; }
+.open-save label { margin-top: 12px; }
+.open-save textarea, .open-save #fen { font: 14px/1.5 Consolas, monospace; }
+.save-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+.save-tools button { margin: 0; }
+.save-tools .link { margin: 0; font-weight: 400; }
+.save-tools label { position: relative; overflow: hidden; }
+.save-tools label:focus-within { outline: 3px solid var(--gold); }
+.save-tools input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Tactics */
+.says h2 { margin-bottom: 6px; }
+.says p { min-height: 3.2em; margin: 0; font-size: 19px; }
+.says.right h2 { color: #2c6a1f; }
+.says.wrong p { color: #a11212; font-weight: 600; }
+.puzzle-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 50px; }
+.puzzle-buttons .button, .quiet { margin: 0; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.quiet { padding: 11px 20px; border: 2px solid var(--wood); border-radius: 6px; background: #fff; color: inherit; }
+.quiet:hover:enabled { background: var(--light); }
+.puzzle-choice { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; align-items: center; }
+.puzzle-choice label { font-weight: 600; }
+.puzzle-choice select { padding: 10px; border: 1px solid #a89d8c; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+.puzzle-numbers { display: flex; gap: 40px; }
+.puzzle-numbers dd { color: var(--rust); font: 600 34px/1.2 Georgia, serif; }
+
+/* The start page */
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 440px)); gap: 32px; }
+.choices a { display: block; height: 100%; padding: 24px 24px 12px; border-radius: 10px; background: var(--cream); color: inherit; text-decoration: none; }
+.choices a:hover { box-shadow: 0 2px 14px rgb(0 0 0 / .18); }
+.choices a:hover h2 { text-decoration: underline; }
+.choices h2 { margin: 20px 0 8px; }
+.credits { margin-top: 48px; }
+
+/* Phones and small windows */
+@media (max-width: 760px) {
+  .desk { grid-template: "gauge" auto "board" auto "walk" auto "panel" auto / minmax(0, 1fr); }
+  .desk.puzzles { grid-template: "board" auto "panel" auto / minmax(0, 1fr); gap: 0; }
+  .board-place { margin-inline: -20px; } /* The board uses the whole width. */
+  .gauge { height: 12px; margin: 0 -20px; border-inline: 0; border-radius: 0; }
+  .gauge span { width: var(--white); height: 100%; transition: width .4s; }
+  .gauge.turned { justify-content: flex-end; }
+  .panel { contain: none; border-radius: 0 0 10px 10px; }
+  .puzzles .panel { margin-top: 16px; padding: 20px; }
+  .moves { max-height: 300px; min-height: 80px; }
+  .walk { border-radius: 0; }
+  .walk button { padding: 14px; }
+  .choices { grid-template-columns: 1fr; }
+  .chess-head .tabs { width: 100%; }
+  .chess-head .tabs a { flex: 1; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .gauge span, .switch input { transition: none; } }

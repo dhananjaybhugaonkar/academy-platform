@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import mimetypes
 import os
 from pathlib import Path
 
@@ -55,7 +56,10 @@ INSTALLED_APPS = [
     'website',
     'courses',
     'families',
+    'meetings',
     'classes',
+    'coaches',
+    'chessboard',
     'pages',
 ]
 
@@ -124,6 +128,12 @@ if DEBUG and not EMAIL_HOST_USER:
     EMAIL_FILE_PATH = BASE_DIR / 'practice_emails'
 
 
+# Google Meet. These two codes belong to the website itself and come from .env.
+# Zoom needs nothing here: the owner connects it on the "Online classes" page.
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -159,6 +169,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+# Some Windows programs change this, and then browsers refuse to run the chess board.
+mimetypes.add_type('text/javascript', '.js')
 
 # Photos uploaded in the website editor. Never committed.
 MEDIA_URL = 'media/'

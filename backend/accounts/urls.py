@@ -2,16 +2,12 @@ from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
 from django.views.generic import TemplateView
 
+from .views import SignInView
+
 app_name = 'accounts'
 
 urlpatterns = [
-    path(
-        'sign-in/',
-        auth.LoginView.as_view(
-            template_name='accounts/sign_in.html', redirect_authenticated_user=True
-        ),
-        name='sign_in',
-    ),
+    path('sign-in/', SignInView.as_view(), name='sign_in'),
     path('sign-out/', auth.LogoutView.as_view(), name='sign_out'),
     path(
         'forgot-password/',

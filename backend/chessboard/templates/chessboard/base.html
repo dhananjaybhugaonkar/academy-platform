@@ -1,0 +1,30 @@
+{# What the chess board pages share: their own colors, the choices at the top and the credits. #}
+{% extends 'pages/base.html' %}
+{% load static %}
+
+{% block head %}
+  <link rel="stylesheet" href="{% static 'chessboard/chessboard.css' %}">
+  {% block script %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<section class="page chess">
+  {% with page=request.resolver_match.url_name %}
+  <header class="chess-head">
+    <h1>{% block heading %}{% endblock %}</h1>
+    {% if page != 'hub' %}
+    <nav class="tabs" aria-label="Chess board">
+      <a href="{% url 'chessboard:tactics' %}"{% if page == 'tactics' %} aria-current="page"{% endif %}>Tactics</a>
+      <a href="{% url 'chessboard:analysis' %}"{% if page == 'analysis' %} aria-current="page"{% endif %}>Board analysis</a>
+    </nav>
+    {% endif %}
+  </header>
+  {% endwith %}
+  <noscript><p class="saved">The chess board needs JavaScript. Please turn it on in your browser.</p></noscript>
+  {% block chess %}{% endblock %}
+  <small class="credits">Chess pieces by Colin M.L. Burnett (<a href="{% static 'chessboard/pieces/LICENSE.txt' %}">licence</a>).
+    Puzzles from the free <a href="https://database.lichess.org/#puzzles" rel="noopener noreferrer">Lichess database</a>.
+    Computer analysis by <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2" rel="noopener noreferrer">Stockfish.js</a>,
+    free software under the <a href="{% static 'chessboard/vendor/stockfish-LICENSE.txt' %}">GPL licence</a>.</small>
+</section>
+{% endblock %}
